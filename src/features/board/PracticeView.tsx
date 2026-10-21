@@ -1,0 +1,100 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { gradeWiring } from "../../domain/grading.ts";
+import { describeTerminal } from "../../domain/labels.ts";
+import type { Problem, TerminalRef, Wire } from "../../domain/types.ts";
+import ResultPanel from "./ResultPanel";
+import { useWiring } from "./useWiring";
+import WiringBoard, { type TerminalHighlights } from "./WiringBoard";
+
+const EMPTY_HIGHLIGHTS: TerminalHighlights = {
+  missing: new Set(),
+  short: new Set(),
+};
+
+export default function PracticeView({ problem }: { problem: Problem }) {
+  const wiring = useWiring(problem.id);
+  // 채점한 시점의 결선. 결선이 바뀌면 이전 결과는 숨긴다.
+  const [gradedWires, setGradedWires] = useState<readonly Wire[] | null>(null);
+  const isGraded = gradedWires !== null && gradedWires === wiring.wires;
+
+  const { cancelPending } = wiring;
+  useEffect(() => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") cancelPending();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [cancelPending]);
+
+  const result = useMemo(
+    () => (isGraded ? gradeWiring(problem, wiring.wires) : null),
+    [isGraded, problem, wiring.wires],
+  );
+
+  const highlights: TerminalHighlights = useMemo(() => {
+    if (!result) return EMPTY_HIGHLIGHTS;
+    return {
+      missing: new Set<TerminalRef>(
+        result.missing.flatMap(({ fragments }) => fragments.flat()),
+      ),
+      short: new Set<TerminalRef>(result.shorts.flatMap(({ terminals }) => terminals)),
+    };
+  }, [result]);
+
+  const handleReset = () => {
+    if (wiring.wires.length === 0) return;
+    if (window.confirm("모든 전선을 지울까요?")) wiring.reset();
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setGradedWires(wiring.wires)}
+          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+        >
+          채점하기
+        </button>
+        <button
+          type="button"
+          onClick={wiring.undo}
+          disabled={wiring.wires.length === 0}
+          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50 disabled:opacity-50"
+        >
+          되돌리기
+        </button>
+        <button
+          type="button"
+          onClick={handleReset}
+          disabled={wiring.wires.length === 0}
+          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50 disabled:opacity-50"
+        >
+          전체 지우기
+        </button>
+        <span className="ml-auto text-sm text-slate-500">
+          전선 {wiring.wires.length}개
+        </span>
+      </div>
+
+      <p className="min-h-5 text-sm text-slate-600" aria-live="polite">
+        {wiring.pending
+          ? `${describeTerminal(problem, wiring.pending)} 선택됨 · 이을 단자를 클릭하세요 (Esc로 취소)`
+          : "단자 두 개를 차례로 클릭하면 전선이 연결됩니다. 전선을 클릭하면 지워집니다."}
+      </p>
+
+      <WiringBoard
+        problem={problem}
+        wires={wiring.wires}
+        pending={wiring.pending}
+        highlights={highlights}
+        onTerminalClick={wiring.selectTerminal}
+        onWireClick={wiring.deleteWire}
+      />
+
+      {result && <ResultPanel problem={problem} result={result} />}
+    </div>
+  );
+}

@@ -1,0 +1,199 @@
+"use client";
+
+import type { KeyboardEvent } from "react";
+import { DEVICE_SPECS, toTerminalRef } from "../../domain/devices.ts";
+import { describeTerminal, describeTerminalDetail } from "../../domain/labels.ts";
+import type { Problem, TerminalRef, Wire } from "../../domain/types.ts";
+import {
+  BOX_HEIGHT,
+  BOX_WIDTH,
+  getBoardSize,
+  getDeviceOrigin,
+  getTerminalPoints,
+  getWirePath,
+  TERMINAL_RADIUS,
+} from "./geometry.ts";
+import { wireKey } from "./wiring.ts";
+
+const WIRE_COLORS = [
+  "#2563eb",
+  "#dc2626",
+  "#16a34a",
+  "#9333ea",
+  "#ea580c",
+  "#0891b2",
+  "#be185d",
+  "#4d7c0f",
+];
+
+export interface TerminalHighlights {
+  missing: ReadonlySet<TerminalRef>;
+  short: ReadonlySet<TerminalRef>;
+}
+
+interface WiringBoardProps {
+  problem: Problem;
+  wires: readonly Wire[];
+  pending: TerminalRef | null;
+  highlights: TerminalHighlights;
+  onTerminalClick: (terminal: TerminalRef) => void;
+  onWireClick: (wire: Wire) => void;
+}
+
+const onActivate =
+  (action: () => void) => (event: KeyboardEvent<SVGGElement | SVGPathElement>) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      action();
+    }
+  };
+
+export default function WiringBoard({
+  problem,
+  wires,
+  pending,
+  highlights,
+  onTerminalClick,
+  onWireClick,
+}: WiringBoardProps) {
+  const { width, height } = getBoardSize(problem);
+  const points = getTerminalPoints(problem);
+
+  const terminalFill = (terminal: TerminalRef): string => {
+    if (terminal === pending) return "#2563eb";
+    if (highlights.short.has(terminal)) return "#fecaca";
+    if (highlights.missing.has(terminal)) return "#fed7aa";
+    return "#ffffff";
+  };
+
+  const terminalStroke = (terminal: TerminalRef): string => {
+    if (terminal === pending) return "#1d4ed8";
+    if (highlights.short.has(terminal)) return "#dc2626";
+    if (highlights.missing.has(terminal)) return "#ea580c";
+    return "#475569";
+  };
+
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      className="h-auto w-full select-none rounded-xl border border-slate-200 bg-slate-50"
+      role="application"
+      aria-label={`${problem.title} 제어판`}
+    >
+      {problem.devices.map((device) => {
+        const spec = DEVICE_SPECS[device.kind];
+        const origin = getDeviceOrigin(device);
+        return (
+          <g key={device.id}>
+            <rect
+              x={origin.x}
+              y={origin.y}
+              width={BOX_WIDTH}
+              height={BOX_HEIGHT}
+              rx={12}
+              className="fill-white stroke-slate-300"
+              strokeWidth={1.5}
+            />
+            <text
+              x={origin.x + 14}
+              y={origin.y + 26}
+              className="fill-slate-900 text-[15px] font-semibold"
+            >
+              {device.label}
+            </text>
+            <text
+              x={origin.x + 14}
+              y={origin.y + 46}
+              className="fill-slate-500 text-[11px]"
+            >
+              {spec.name}
+            </text>
+            {spec.needsVerification && (
+              <text
+                x={origin.x + BOX_WIDTH - 14}
+                y={origin.y + 26}
+                textAnchor="end"
+                className="fill-amber-600 text-[10px] font-medium"
+              >
+                핀 확인 필요
+              </text>
+            )}
+          </g>
+        );
+      })}
+
+      {wires.map((wire, index) => {
+        const from = points.get(wire[0]);
+        const to = points.get(wire[1]);
+        if (!from || !to) return null;
+        const path = getWirePath(from, to, 18 + (index % 3) * 10);
+        const label = `${describeTerminal(problem, wire[0])} - ${describeTerminal(problem, wire[1])} 전선 삭제`;
+        return (
+          <g key={wireKey(wire)}>
+            <path
+              d={path}
+              fill="none"
+              stroke={WIRE_COLORS[index % WIRE_COLORS.length]}
+              strokeWidth={3}
+              strokeLinecap="round"
+              pointerEvents="none"
+            />
+            <path
+              d={path}
+              fill="none"
+              stroke="transparent"
+              strokeWidth={14}
+              className="cursor-pointer"
+              role="button"
+              tabIndex={0}
+              aria-label={label}
+              onClick={() => onWireClick(wire)}
+              onKeyDown={onActivate(() => onWireClick(wire))}
+            >
+              <title>{label}</title>
+            </path>
+          </g>
+        );
+      })}
+
+      {problem.devices.flatMap((device) =>
+        DEVICE_SPECS[device.kind].terminals.map((terminal) => {
+          const ref = toTerminalRef(device.id, terminal.pin);
+          const point = points.get(ref);
+          if (!point) return null;
+          const detail = describeTerminalDetail(problem, ref);
+          return (
+            <g
+              key={ref}
+              role="button"
+              tabIndex={0}
+              aria-label={detail}
+              aria-pressed={ref === pending}
+              className="cursor-pointer outline-none"
+              onClick={() => onTerminalClick(ref)}
+              onKeyDown={onActivate(() => onTerminalClick(ref))}
+            >
+              <title>{detail}</title>
+              <circle
+                cx={point.x}
+                cy={point.y}
+                r={TERMINAL_RADIUS}
+                fill={terminalFill(ref)}
+                stroke={terminalStroke(ref)}
+                strokeWidth={2}
+              />
+              <text
+                x={point.x}
+                y={point.y + 26}
+                textAnchor="middle"
+                className="fill-slate-700 text-[11px] font-medium"
+              >
+                {terminal.pin}
+              </text>
+            </g>
+          );
+        }),
+      )}
+    </svg>
+  );
+}
