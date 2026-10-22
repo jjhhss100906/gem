@@ -2,12 +2,18 @@ import { findProblem } from "../problems/index.ts";
 import { buttonsLesson } from "./lessons/buttons.ts";
 import { coilLesson } from "./lessons/coil.ts";
 import { eocrLesson } from "./lessons/eocr.ts";
+import { eocrActionLesson } from "./lessons/eocrAction.ts";
 import { firstStepLesson } from "./lessons/firstStep.ts";
 import { mcLesson } from "./lessons/mc.ts";
 import { pathLesson } from "./lessons/path.ts";
+import { relayLesson } from "./lessons/relay.ts";
 import { selfHoldingLesson } from "./lessons/selfHolding.ts";
+import { sequentialLesson } from "./lessons/sequential.ts";
+import { seriesParallelLesson } from "./lessons/seriesParallel.ts";
 import { timerLesson } from "./lessons/timer.ts";
 import { timerActionLesson } from "./lessons/timerAction.ts";
+import { timerCircuitsLesson } from "./lessons/timerCircuits.ts";
+import { wiringRulesLesson } from "./lessons/wiringRules.ts";
 import type { Lesson, PathItem, Unit } from "./types.ts";
 
 // 레슨 하나를 끝냈을 때 받는 XP (결선 문제는 PRACTICE_XP)
@@ -26,40 +32,68 @@ export const COURSE: Unit[] = [
   {
     id: "unit-devices",
     title: "1단원 · 기구와 친해지기",
-    subtitle: "버튼, 램프, MC, EOCR, 타이머",
+    subtitle: "버튼, 램프, MC, EOCR, 타이머, 릴레이",
     icon: "🧰",
     color: "blue",
     items: [
       lesson(firstStepLesson),
       lesson(buttonsLesson),
+      practice("lamp-button", "💡"),
+      practice("lamp-nc", "🔴"),
       lesson(mcLesson),
       lesson(eocrLesson),
       lesson(timerLesson),
+      lesson(relayLesson),
     ],
   },
   {
     id: "unit-ladder",
     title: "2단원 · 회로도 읽고 이어 보기",
-    subtitle: "전기의 길, 코일과 접점, 자기유지",
+    subtitle: "직렬 · 병렬, 코일과 접점, 자기유지",
     icon: "📐",
     color: "green",
     items: [
       lesson(pathLesson),
-      practice("lamp-button", "💡"),
+      lesson(seriesParallelLesson),
+      practice("series-and", "➖"),
+      practice("parallel-or", "🔱"),
       lesson(coilLesson),
       practice("mc-lamp", "🔌"),
+      practice("mc-two-lamps", "🚦"),
+      practice("relay-lamps", "🔀"),
       lesson(selfHoldingLesson),
       practice("basic-self-holding", "🔗"),
+      practice("self-holding-lamps", "🔒"),
+      practice("relay-self-holding", "🧷"),
+    ],
+  },
+  {
+    id: "unit-protect-time",
+    title: "3단원 · 보호 장치와 타이머",
+    subtitle: "EOCR 트립 경보, 늦게 켜기, 자동 정지",
+    icon: "⏱️",
+    color: "purple",
+    items: [
+      lesson(eocrActionLesson),
+      practice("eocr-alarm", "🚨"),
       lesson(timerActionLesson),
+      lesson(timerCircuitsLesson),
+      practice("timer-delay-on", "⏳"),
+      practice("timer-stop", "⏹️"),
     ],
   },
   {
     id: "unit-exam",
-    title: "3단원 · 시험형 회로",
-    subtitle: "EOCR과 표시등, 타이머 자동 정지",
+    title: "4단원 · 시험형 회로",
+    subtitle: "결선 규칙, 표시등 · EOCR, 순차 기동",
     icon: "🏆",
     color: "amber",
-    items: [practice("self-holding", "🏁"), practice("timer-stop", "🏆")],
+    items: [
+      lesson(wiringRulesLesson),
+      practice("self-holding", "🏁"),
+      lesson(sequentialLesson),
+      practice("sequential-start", "🏆"),
+    ],
   },
 ];
 
