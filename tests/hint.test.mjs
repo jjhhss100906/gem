@@ -44,3 +44,17 @@ for (const item of PROBLEMS) {
     assert.deepEqual(result.overloadedTerminals, []);
   });
 }
+
+test("counts how many of the needed wires are already in place", async () => {
+  const { getWiringProgress } = await import("../src/domain/hint.ts");
+  assert.deepEqual(getWiringProgress(problem, []), { done: 0, total: 3 });
+  assert.deepEqual(getWiringProgress(problem, [["POWER.R", "PB1.1"]]), { done: 1, total: 3 });
+  assert.deepEqual(
+    getWiringProgress(problem, [
+      ["POWER.R", "PB1.1"],
+      ["PB1.2", "RL.X1"],
+      ["RL.X2", "POWER.T"],
+    ]),
+    { done: 3, total: 3 },
+  );
+});
