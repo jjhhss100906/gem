@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { DEVICE_SPECS } from "@/domain/devices.ts";
 import { LEVEL_LABELS } from "@/domain/labels.ts";
@@ -10,9 +11,16 @@ export function generateStaticParams() {
   return PROBLEMS.map((problem) => ({ id: problem.id }));
 }
 
-export default async function PracticePage({
-  params,
-}: PageProps<"/practice/[id]">) {
+export default function PracticePage({ params }: PageProps<"/practice/[id]">) {
+  // params를 Suspense 안에서 읽어야 이동할 때 화면 뼈대가 바로 보인다.
+  return (
+    <Suspense fallback={<p className="px-4 py-8 text-slate-500">문제를 불러오는 중이에요…</p>}>
+      <PracticeContent params={params} />
+    </Suspense>
+  );
+}
+
+async function PracticeContent({ params }: { params: PageProps<"/practice/[id]">["params"] }) {
   const { id } = await params;
   const problem = findProblem(id);
   if (!problem) notFound();
