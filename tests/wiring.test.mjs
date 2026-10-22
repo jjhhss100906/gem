@@ -52,13 +52,29 @@ test("reflows devices into fewer columns for narrow screens", async () => {
   }
 });
 
-test("long wires between terminals at the same height bend away from terminals in between", async () => {
-  const { getWireBend, TERMINAL_RADIUS } = await import("../src/features/board/geometry.ts");
-  const from = { x: 0, y: 100 };
-  const to = { x: 400, y: 100 };
-  const bend = getWireBend(from, to, 0);
-  // 출발점에서 44(단자 간격)만큼 떨어진 곳에서 곡선이 단자 반지름보다 멀리 비켜 가야 한다.
-  const t = 44 / 400;
-  assert.ok(2 * bend * t * (1 - t) > TERMINAL_RADIUS);
-  assert.equal(getWireBend({ x: 0, y: 0 }, { x: 0, y: 200 }, 0), 18);
+test("routes every reference wire with only straight horizontal and vertical runs", async () => {
+  const { getTerminalAnchors, routeWire } = await import("../src/features/board/geometry.ts");
+  for (const problem of PROBLEMS) {
+    const anchors = getTerminalAnchors(problem);
+    const wires = problem.answerNets.flatMap((net) =>
+      net.slice(1).map((terminal, i) => [net[i], terminal]),
+    );
+    wires.forEach(([a, b], index) => {
+      const points = routeWire(anchors.get(a), anchors.get(b), index);
+      for (let i = 1; i < points.length; i += 1) {
+        const [p, q] = [points[i - 1], points[i]];
+        assert.ok(p.x === q.x || p.y === q.y, `${problem.id} ${a}-${b}`);
+      }
+    });
+  }
+});
+
+test("two-row devices send top terminals up and bottom terminals down", async () => {
+  const { getTerminalAnchors } = await import("../src/features/board/geometry.ts");
+  const problem = PROBLEMS.find(({ id }) => id === "self-holding");
+  const anchors = getTerminalAnchors(problem);
+  // MC는 0번째 줄: 윗줄 단자(A1)는 맨 위 덕트(-1), 아랫줄 단자(43)는 아래 덕트(0)
+  assert.equal(anchors.get("MC.A1").duct, -1);
+  assert.equal(anchors.get("MC.43").duct, 0);
+  assert.equal(anchors.get("PB1.1").duct, 1);
 });
