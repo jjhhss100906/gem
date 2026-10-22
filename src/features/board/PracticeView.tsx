@@ -101,8 +101,8 @@ export default function PracticeView({ problem }: { problem: Problem }) {
 
       <p className="min-h-5 text-sm text-slate-600" aria-live="polite">
         {wiring.pending
-          ? `${describeTerminal(problem, wiring.pending)} 선택됨 · 이을 단자를 클릭하세요 (Esc로 취소)`
-          : "단자 두 개를 차례로 클릭하면 전선이 연결됩니다. 전선을 클릭하면 지워집니다."}
+          ? `${describeTerminal(problem, wiring.pending)} 선택했어요 · 이을 단자를 클릭하세요 (Esc로 취소)`
+          : "단자 두 개를 차례로 클릭하면 전선이 이어져요. 전선을 클릭하면 지워져요."}
       </p>
 
       {hint && (
