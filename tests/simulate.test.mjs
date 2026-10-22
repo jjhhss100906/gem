@@ -70,3 +70,23 @@ test("lessons behave as their instructions describe", async () => {
     ["MC", "RL", "T"],
   );
 });
+
+test("sequential start: MC2 starts only after MC1, and PB0 stops both", async () => {
+  const { sequentialStartProblem } = await import("../src/domain/problems/sequentialStart.ts");
+  assert.deepEqual(run(sequentialStartProblem, [{ pressed: ["PB2"] }, {}]), []);
+  assert.deepEqual(
+    run(sequentialStartProblem, [{ pressed: ["PB1"] }, {}, { pressed: ["PB2"] }, {}]),
+    ["MC1", "MC2", "RL"],
+  );
+  assert.deepEqual(
+    run(sequentialStartProblem, [
+      { pressed: ["PB1"] },
+      {},
+      { pressed: ["PB2"] },
+      {},
+      { pressed: ["PB0"] },
+      {},
+    ]),
+    [],
+  );
+});
