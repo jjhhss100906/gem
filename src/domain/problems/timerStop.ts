@@ -11,7 +11,7 @@ export const timerStopProblem: Problem = {
   level: 3,
   title: "타이머 자동 정지 회로",
   description:
-    "PB1로 MC를 기동하면 타이머가 함께 동작하고, 설정 시간이 지나면 타이머 한시 b접점으로 MC가 자동 정지합니다. 운전 중 RL, 정지 중 GL이 점등됩니다.",
+    "PB1로 MC를 켜면 타이머도 함께 시간을 세요. 정해 둔 시간이 지나면 타이머 한시 b접점(8-5)이 떨어져서 MC가 저절로 꺼져요. 운전 중 RL, 정지 중 GL이 켜져요.",
   devices: [
     { id: "POWER", kind: "POWER", label: "전원", position: { col: 0, row: 0 } },
     { id: "EOCR", kind: "EOCR", label: "EOCR", position: { col: 1, row: 0 } },

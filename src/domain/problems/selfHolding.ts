@@ -11,7 +11,7 @@ export const selfHoldingProblem: Problem = {
   level: 3,
   title: "자기유지 회로와 표시등 · EOCR",
   description:
-    "PB1로 MC를 기동하고 자기유지하며, PB0으로 정지합니다. 운전 중에는 RL, 정지 중에는 GL이 점등되고 EOCR 트립 시 YL이 점등됩니다.",
+    "자기유지 회로에 표시등과 EOCR을 더한 시험형 회로예요. PB1로 켜고 PB0으로 꺼요. 운전 중에는 RL, 정지 중에는 GL이 켜지고, EOCR이 트립되면 YL이 켜져요.",
   devices: [
     { id: "POWER", kind: "POWER", label: "전원", position: { col: 0, row: 0 } },
     { id: "EOCR", kind: "EOCR", label: "EOCR", position: { col: 1, row: 0 } },
