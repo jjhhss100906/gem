@@ -77,3 +77,35 @@ test("joins parallel branches with vertical lines", () => {
     ),
   );
 });
+
+test("aligns a trailing block of parallel coils to the right rail", () => {
+  const layout = layoutLadder([
+    {
+      segments: [
+        { type: "contact", ref: "A", normally: "NO", label: "A" },
+        {
+          type: "parallel",
+          branches: [
+            [
+              { type: "contact", ref: "T", normally: "NC", label: "T", timed: true },
+              { type: "coil", ref: "MC", label: "MC" },
+            ],
+            [{ type: "coil", ref: "T", label: "T" }],
+          ],
+        },
+      ],
+    },
+  ]);
+
+  const coils = layout.elements.filter(({ element }) => element.type === "coil");
+  assert.deepEqual(
+    coils.map(({ x }) => x),
+    [layout.rightRailX - SLOT_WIDTH / 2, layout.rightRailX - SLOT_WIDTH / 2],
+  );
+  // 블록 왼쪽만 세로선으로 잇고 오른쪽은 모선이 대신한다.
+  const vertical = layout.lines.filter(({ x1, x2 }) => x1 === x2);
+  assert.deepEqual(
+    vertical.map(({ x1 }) => x1),
+    [layout.leftRailX + SLOT_WIDTH],
+  );
+});
