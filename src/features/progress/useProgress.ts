@@ -42,7 +42,8 @@ export function useProgress() {
   // 서버 렌더에서는 저장값이 없으므로 null, 브라우저에서는 localStorage 값을 쓴다.
   const raw = useSyncExternalStore(subscribe, read, () => null);
   const progress = useMemo(() => parseProgress(raw), [raw]);
-  const today = toDateKey(new Date());
+  // 미리 렌더링할 때는 현재 시각을 쓰면 안 되므로, 저장값이 있는 브라우저에서만 날짜를 계산한다.
+  const streak = raw === null ? 0 : currentStreak(progress, toDateKey(new Date()));
 
   const complete = useCallback((itemId: string, xp: number) => {
     const latest = parseProgress(read());
@@ -51,7 +52,7 @@ export function useProgress() {
 
   return {
     progress,
-    streak: currentStreak(progress, today),
+    streak,
     isCompleted: (itemId: string) => progress.completed.includes(itemId),
     complete,
   };
