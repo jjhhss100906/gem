@@ -20,6 +20,8 @@ const LAMP_COLORS: Record<string, string> = {
   Y: "#facc15",
 };
 
+export const lampColor = (label: string): string => LAMP_COLORS[label[0]] ?? "#fbbf24";
+
 // 동작 체험에서 쓰는 상태. 접점은 붙어 있으면, 코일 · 램프는 켜져 있으면 true.
 // 값이 없으면 상태 없이 기본 색으로 그린다.
 const describeState = (element: LadderElement, active: boolean): string => {
@@ -42,7 +44,7 @@ export function ElementSymbol({
     stroke = "#2563eb";
     fill = "#bfdbfe";
   } else if (active && element.type === "lamp") {
-    fill = LAMP_COLORS[element.label[0]] ?? "#fbbf24";
+    fill = lampColor(element.label);
   }
   const leads = (
     <>
