@@ -6,8 +6,12 @@ import { getNextHint, type Hint } from "../../domain/hint.ts";
 import { describeTerminal, describeTerminalDetail } from "../../domain/labels.ts";
 import type { Problem, TerminalRef, Wire } from "../../domain/types.ts";
 import ResultPanel from "./ResultPanel";
+import { useProgress } from "../progress/useProgress";
 import { useWiring } from "./useWiring";
 import WiringBoard, { type TerminalHighlights } from "./WiringBoard";
+
+// 결선 문제를 맞혔을 때 받는 XP
+export const PRACTICE_XP = 20;
 
 const EMPTY_HIGHLIGHTS: TerminalHighlights = {
   missing: new Set(),
@@ -17,6 +21,7 @@ const EMPTY_HIGHLIGHTS: TerminalHighlights = {
 
 export default function PracticeView({ problem }: { problem: Problem }) {
   const wiring = useWiring(problem.id);
+  const { complete } = useProgress();
   // 채점한 시점의 결선. 결선이 바뀌면 이전 결과는 숨긴다.
   const [gradedWires, setGradedWires] = useState<readonly Wire[] | null>(null);
   const isGraded = gradedWires !== null && gradedWires === wiring.wires;
@@ -66,7 +71,10 @@ export default function PracticeView({ problem }: { problem: Problem }) {
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => setGradedWires(wiring.wires)}
+          onClick={() => {
+            setGradedWires(wiring.wires);
+            if (gradeWiring(problem, wiring.wires).isCorrect) complete(problem.id, PRACTICE_XP);
+          }}
           className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
         >
           채점하기
