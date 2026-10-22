@@ -49,6 +49,7 @@ export interface Unit {
   id: string;
   title: string;
   subtitle: string;
+  icon: string;
   // 유닛 색 (Tailwind 색 이름과 맞춘 키)
   color: "blue" | "green" | "amber";
   items: PathItem[];

@@ -26,6 +26,7 @@ export const COURSE: Unit[] = [
     id: "unit-devices",
     title: "1단원 · 기구와 친해지기",
     subtitle: "버튼, 램프, MC, EOCR, 타이머",
+    icon: "🧰",
     color: "blue",
     items: [
       lesson(buttonsLesson),
@@ -38,6 +39,7 @@ export const COURSE: Unit[] = [
     id: "unit-ladder",
     title: "2단원 · 회로도 읽고 이어 보기",
     subtitle: "전기의 길, 코일과 접점, 자기유지",
+    icon: "📐",
     color: "green",
     items: [
       lesson(pathLesson),
@@ -53,6 +55,7 @@ export const COURSE: Unit[] = [
     id: "unit-exam",
     title: "3단원 · 시험형 회로",
     subtitle: "EOCR과 표시등, 타이머 자동 정지",
+    icon: "🏆",
     color: "amber",
     items: [practice("self-holding", "🏁"), practice("timer-stop", "🏆")],
   },
