@@ -78,3 +78,19 @@ export const getWirePath = (from: Point, to: Point, bend: number): string => {
   const controlY = midY + (dx / length) * bend;
   return `M ${from.x} ${from.y} Q ${controlX} ${controlY} ${to.x} ${to.y}`;
 };
+
+// 좁은 화면에서는 기구를 columns열로 다시 배치한다 (원래 순서: 위 → 아래, 왼쪽 → 오른쪽).
+export const reflowDevices = (problem: Problem, columns: number): Problem => {
+  const maxCol = Math.max(...problem.devices.map(({ position }) => position.col));
+  if (maxCol < columns) return problem;
+  const ordered = [...problem.devices].sort(
+    (a, b) => a.position.row - b.position.row || a.position.col - b.position.col,
+  );
+  return {
+    ...problem,
+    devices: ordered.map((device, index) => ({
+      ...device,
+      position: { col: index % columns, row: Math.floor(index / columns) },
+    })),
+  };
+};
