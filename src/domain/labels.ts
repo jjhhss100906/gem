@@ -1,5 +1,5 @@
 import { DEVICE_SPECS, parseTerminalRef } from "./devices.ts";
-import type { Problem, TerminalRef } from "./types.ts";
+import type { Problem, ProblemLevel, TerminalRef } from "./types.ts";
 
 // "MC.A1" → "MC A1번"
 export function describeTerminal(problem: Problem, ref: TerminalRef): string {
@@ -17,3 +17,9 @@ export function describeTerminalDetail(problem: Problem, ref: TerminalRef): stri
   const base = describeTerminal(problem, ref);
   return terminal ? `${base} · ${terminal.description}` : base;
 }
+
+export const LEVEL_LABELS: Record<ProblemLevel, string> = {
+  1: "입문",
+  2: "기본",
+  3: "시험형",
+};
