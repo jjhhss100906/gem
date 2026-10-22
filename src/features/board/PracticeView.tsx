@@ -8,6 +8,8 @@ import type { Problem, TerminalRef, Wire } from "../../domain/types.ts";
 import PoweredBoard from "./PoweredBoard";
 import ResultPanel from "./ResultPanel";
 import { useProgress } from "../progress/useProgress";
+import { useIsNarrow } from "../shell/useIsNarrow";
+import { reflowDevices } from "./geometry.ts";
 import { useWiring } from "./useWiring";
 import WiringBoard, { type TerminalHighlights } from "./WiringBoard";
 
@@ -25,6 +27,12 @@ export default function PracticeView({ problem }: { problem: Problem }) {
   const { complete, isCompleted } = useProgress();
   // 전원을 넣고 시험하는 중인지. 켜져 있는 동안에는 전선을 고칠 수 없다.
   const [powerOn, setPowerOn] = useState(false);
+  // 휴대폰에서는 기구를 2열로 다시 놓아 단자를 누르기 쉽게 한다.
+  const isNarrow = useIsNarrow();
+  const boardProblem = useMemo(
+    () => (isNarrow ? reflowDevices(problem, 2) : problem),
+    [isNarrow, problem],
+  );
   // 채점한 시점의 결선. 결선이 바뀌면 이전 결과는 숨긴다.
   const [gradedWires, setGradedWires] = useState<readonly Wire[] | null>(null);
   const isGraded = gradedWires !== null && gradedWires === wiring.wires;
@@ -96,7 +104,7 @@ export default function PracticeView({ problem }: { problem: Problem }) {
             전원이 켜져 있는 동안에는 전선을 고칠 수 없어요.
           </span>
         </div>
-        <PoweredBoard problem={problem} wires={wiring.wires} />
+        <PoweredBoard problem={boardProblem} wires={wiring.wires} />
       </div>
     );
   }
@@ -159,7 +167,7 @@ export default function PracticeView({ problem }: { problem: Problem }) {
       )}
 
       <WiringBoard
-        problem={problem}
+        problem={boardProblem}
         wires={wiring.wires}
         pending={wiring.pending}
         highlights={highlights}
