@@ -43,13 +43,17 @@ function evaluate(
 ) {
   const unionFind = new UnionFind();
   for (const [a, b] of wires) unionFind.union(a, b);
+  // 붙어 있는 기구 내부 접점도 전선처럼 전기가 지나가는 길이다.
+  const closedContacts: [TerminalRef, TerminalRef][] = [];
   for (const device of problem.devices) {
     for (const contact of DEVICE_INTERNALS[device.kind].contacts) {
       if (isContactClosed(device, contact, inputs, energized)) {
-        unionFind.union(
+        const edge: [TerminalRef, TerminalRef] = [
           toTerminalRef(device.id, contact.pins[0]),
           toTerminalRef(device.id, contact.pins[1]),
-        );
+        ];
+        unionFind.union(...edge);
+        closedContacts.push(edge);
       }
     }
   }
@@ -71,7 +75,7 @@ function evaluate(
       }
     }
   }
-  return { next, unionFind, rootR, rootT, shorted };
+  return { next, unionFind, rootR, rootT, shorted, closedContacts };
 }
 
 const sameSet = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean =>
@@ -91,15 +95,8 @@ export function simulateBoard(
     result = evaluate(problem, wires, inputs, energized);
   }
 
-  const { unionFind, rootR, rootT, shorted, next } = result;
-
-  // 켜진 부하의 단자가 들어 있는 묶음 = 지금 전기가 흐르는 길
-  const flowingRoots = new Set<string>();
-  for (const device of problem.devices) {
-    const load = DEVICE_INTERNALS[device.kind].load;
-    if (!load || !next.has(device.id)) continue;
-    for (const pin of load) flowingRoots.add(unionFind.find(toTerminalRef(device.id, pin)));
-  }
+  const { unionFind, rootR, rootT, shorted, next, closedContacts } = result;
+  const onPath = shorted ? new Set<TerminalRef>() : currentPathTerminals(problem, wires, closedContacts, next);
 
   const sideOf = (terminal: TerminalRef): "R" | "T" | null => {
     const root = unionFind.find(terminal);
@@ -112,6 +109,52 @@ export function simulateBoard(
     energized: next,
     shorted,
     wireSides: wires.map(([a]) => sideOf(a)),
-    flowing: wires.map(([a]) => !shorted && flowingRoots.has(unionFind.find(a))),
+    flowing: wires.map(([a, b]) => onPath.has(a) && onPath.has(b)),
   };
+}
+
+// 실제로 전류가 지나가는 단자들.
+// 전선 · 붙은 접점으로 된 그래프에서 막다른 가지(전원 · 켜진 부하로 이어지지 않는 끝)를
+// 반복해서 잘라 내면, 전원에서 켜진 부하까지 가는 길만 남는다.
+function currentPathTerminals(
+  problem: Problem,
+  wires: readonly Wire[],
+  closedContacts: [TerminalRef, TerminalRef][],
+  energized: ReadonlySet<string>,
+): Set<TerminalRef> {
+  const keep = new Set<TerminalRef>();
+  const power = problem.devices.find(({ kind }) => kind === "POWER");
+  if (!power || energized.size === 0) return keep;
+  keep.add(toTerminalRef(power.id, "R"));
+  keep.add(toTerminalRef(power.id, "T"));
+  for (const device of problem.devices) {
+    const load = DEVICE_INTERNALS[device.kind].load;
+    if (load && energized.has(device.id)) {
+      for (const pin of load) keep.add(toTerminalRef(device.id, pin));
+    }
+  }
+
+  const neighbors = new Map<TerminalRef, TerminalRef[]>();
+  const link = (a: TerminalRef, b: TerminalRef) => {
+    if (a === b) return;
+    neighbors.set(a, [...(neighbors.get(a) ?? []), b]);
+    neighbors.set(b, [...(neighbors.get(b) ?? []), a]);
+  };
+  for (const [a, b] of wires) link(a, b);
+  for (const [a, b] of closedContacts) link(a, b);
+
+  const alive = new Set(neighbors.keys());
+  const degree = (node: TerminalRef) =>
+    (neighbors.get(node) ?? []).filter((other) => alive.has(other)).length;
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const node of alive) {
+      if (!keep.has(node) && degree(node) <= 1) {
+        alive.delete(node);
+        changed = true;
+      }
+    }
+  }
+  return alive;
 }
