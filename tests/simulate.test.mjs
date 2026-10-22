@@ -52,3 +52,21 @@ test("timer-stop: timer runs with MC and stops it when time is up", () => {
     ["GL"],
   );
 });
+
+test("lessons behave as their instructions describe", async () => {
+  const { LESSONS } = await import("../src/domain/lessons.ts");
+  const lesson = (id) => {
+    const found = LESSONS.find((item) => item.id === id);
+    return { ladder: found.rungs, devices: found.devices };
+  };
+
+  assert.deepEqual(run(lesson("path"), [{ pressed: ["PB1"] }]), ["RL"]);
+  assert.deepEqual(run(lesson("path"), [{ pressed: ["PB1"] }, {}]), []);
+  assert.deepEqual(run(lesson("contacts"), [{}]), ["GL"]);
+  assert.deepEqual(run(lesson("coil"), [{ pressed: ["PB1"] }]), ["MC", "RL"]);
+  assert.deepEqual(run(lesson("self-holding"), [{ pressed: ["PB1"] }, {}]), ["MC", "RL"]);
+  assert.deepEqual(
+    run(lesson("timer"), [{ pressed: ["PB1"] }, {}, { timersDone: ["T"] }]),
+    ["MC", "RL", "T"],
+  );
+});
