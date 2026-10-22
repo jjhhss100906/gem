@@ -96,3 +96,8 @@ for (const item of PROBLEMS) {
     assert.deepEqual(result.overloadedTerminals, []);
   });
 }
+
+test("problems are ordered from easy to hard", () => {
+  const levels = PROBLEMS.map(({ level }) => level);
+  assert.deepEqual(levels, [...levels].sort((a, b) => a - b));
+});
