@@ -51,3 +51,14 @@ test("reflows devices into fewer columns for narrow screens", async () => {
     assert.equal(cells.size, narrow.devices.length);
   }
 });
+
+test("long wires between terminals at the same height bend away from terminals in between", async () => {
+  const { getWireBend, TERMINAL_RADIUS } = await import("../src/features/board/geometry.ts");
+  const from = { x: 0, y: 100 };
+  const to = { x: 400, y: 100 };
+  const bend = getWireBend(from, to, 0);
+  // 출발점에서 44(단자 간격)만큼 떨어진 곳에서 곡선이 단자 반지름보다 멀리 비켜 가야 한다.
+  const t = 44 / 400;
+  assert.ok(2 * bend * t * (1 - t) > TERMINAL_RADIUS);
+  assert.equal(getWireBend({ x: 0, y: 0 }, { x: 0, y: 200 }, 0), 18);
+});
