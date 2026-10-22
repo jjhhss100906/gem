@@ -1,5 +1,6 @@
 import { DEVICE_SPECS, toTerminalRef } from "./devices.ts";
 import type { Problem, TerminalRef, Wire } from "./types.ts";
+import { UnionFind } from "./unionFind.ts";
 
 // 한 단자에 물릴 수 있는 전선 수 (실기에서 3가닥 이상은 감점 요소)
 export const MAX_WIRES_PER_TERMINAL = 2;
@@ -33,31 +34,6 @@ export function getProblemTerminals(problem: Problem): TerminalRef[] {
       toTerminalRef(device.id, terminal.pin),
     ),
   );
-}
-
-class UnionFind {
-  private readonly parent = new Map<string, string>();
-
-  find(value: string): string {
-    let root = value;
-    while (this.parent.has(root) && this.parent.get(root) !== root) {
-      root = this.parent.get(root) as string;
-    }
-    // 경로 압축
-    let current = value;
-    while (current !== root) {
-      const next = this.parent.get(current) as string;
-      this.parent.set(current, root);
-      current = next;
-    }
-    return root;
-  }
-
-  union(a: string, b: string): void {
-    const rootA = this.find(a);
-    const rootB = this.find(b);
-    if (rootA !== rootB) this.parent.set(rootA, rootB);
-  }
 }
 
 const groupBy = <T>(items: T[], key: (item: T) => string): T[][] => {
