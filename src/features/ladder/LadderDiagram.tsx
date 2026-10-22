@@ -1,16 +1,24 @@
-import type { Problem } from "../../domain/types.ts";
+import type { LadderElement, LadderRung } from "../../domain/types.ts";
 import { layoutLadder } from "./ladderLayout.ts";
 import { ElementSymbol, STROKE } from "./LadderSymbol";
 
-export default function LadderDiagram({ problem }: { problem: Problem }) {
-  const layout = layoutLadder(problem.ladder);
+interface LadderDiagramProps {
+  rungs: LadderRung[];
+  // 화면 낭독기용 이름 (예: "샘플 1 회로도")
+  label: string;
+  // 동작 체험 중이면 요소별 상태 (접점 붙음 · 코일 켜짐)
+  getActive?: (element: LadderElement) => boolean;
+}
+
+export default function LadderDiagram({ rungs, label, getActive }: LadderDiagramProps) {
+  const layout = layoutLadder(rungs);
 
   return (
     <svg
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       className="h-auto w-full rounded-xl border border-slate-200 bg-white"
       role="img"
-      aria-label={`${problem.title} 회로도`}
+      aria-label={label}
     >
       <g stroke={STROKE} strokeWidth={2.5}>
         <line
@@ -50,7 +58,7 @@ export default function LadderDiagram({ problem }: { problem: Problem }) {
       </g>
 
       {layout.elements.map((placed, index) => (
-        <ElementSymbol key={index} {...placed} />
+        <ElementSymbol key={index} {...placed} active={getActive?.(placed.element)} />
       ))}
 
       {layout.notes.map((note) => (

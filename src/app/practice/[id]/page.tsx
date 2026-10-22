@@ -28,7 +28,7 @@ export default async function PracticePage({
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">회로도</h2>
         <div className="max-w-3xl">
-          <LadderDiagram problem={problem} />
+          <LadderDiagram rungs={problem.ladder} label={`${problem.title} 회로도`} />
         </div>
       </section>
 
