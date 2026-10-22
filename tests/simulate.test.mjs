@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { simulateLadder } from "../src/domain/simulate.ts";
+import { selfHoldingProblem } from "../src/domain/problems/selfHolding.ts";
+import { timerStopProblem } from "../src/domain/problems/timerStop.ts";
+
+const kindsOf = (problem) =>
+  Object.fromEntries(problem.devices.map(({ id, kind }) => [id, kind]));
+
+const inputs = ({ pressed = [], tripped = [], timersDone = [] } = {}) => ({
+  pressed: new Set(pressed),
+  tripped: new Set(tripped),
+  timersDone: new Set(timersDone),
+});
+
+// 입력을 차례로 넣으며 매번 이전 상태를 이어 받는다.
+const run = (problem, steps) => {
+  let state = new Set();
+  for (const step of steps) {
+    state = simulateLadder(problem.ladder, kindsOf(problem), inputs(step), state);
+  }
+  return [...state].sort();
+};
+
+test("self-holding: idle shows only the stop lamp", () => {
+  assert.deepEqual(run(selfHoldingProblem, [{}]), ["GL"]);
+});
+
+test("self-holding: MC stays on after PB1 is released", () => {
+  assert.deepEqual(run(selfHoldingProblem, [{ pressed: ["PB1"] }]), ["MC", "RL"]);
+  assert.deepEqual(run(selfHoldingProblem, [{ pressed: ["PB1"] }, {}]), ["MC", "RL"]);
+});
+
+test("self-holding: PB0 stops the motor", () => {
+  assert.deepEqual(
+    run(selfHoldingProblem, [{ pressed: ["PB1"] }, {}, { pressed: ["PB0"] }, {}]),
+    ["GL"],
+  );
+});
+
+test("self-holding: EOCR trip cuts the circuit and lights YL", () => {
+  assert.deepEqual(
+    run(selfHoldingProblem, [{ pressed: ["PB1"] }, { tripped: ["EOCR"] }]),
+    ["YL"],
+  );
+});
+
+test("timer-stop: timer runs with MC and stops it when time is up", () => {
+  assert.deepEqual(run(timerStopProblem, [{ pressed: ["PB1"] }, {}]), ["MC", "RL", "T"]);
+  assert.deepEqual(
+    run(timerStopProblem, [{ pressed: ["PB1"] }, {}, { timersDone: ["T"] }]),
+    ["GL"],
+  );
+});
