@@ -101,5 +101,5 @@ export const getWireBend = (from: Point, to: Point, index: number): number => {
   const base = 18 + (index % 3) * 10;
   const dx = Math.abs(to.x - from.x);
   const dy = Math.abs(to.y - from.y);
-  return dy < TERMINAL_RADIUS * 2 ? Math.max(base, dx * 0.3) : base;
+  return dy < TERMINAL_RADIUS * 2 ? Math.max(base, dx * 0.5) : base;
 };
