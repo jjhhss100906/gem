@@ -24,8 +24,8 @@ export default function DevicesPage() {
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8">
       <div>
-        <Link href="/" className="text-sm text-blue-600 hover:underline">
-          ← 처음으로
+        <Link href="/learn" className="text-sm text-blue-600 hover:underline">
+          ← 설명서
         </Link>
         <h1 className="mt-2 text-2xl font-bold">기구 알아보기</h1>
         <p className="mt-1 text-slate-600">
