@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { gradeWiring } from "../../domain/grading.ts";
-import { describeTerminal } from "../../domain/labels.ts";
+import { getNextHint, type Hint } from "../../domain/hint.ts";
+import { describeTerminal, describeTerminalDetail } from "../../domain/labels.ts";
 import type { Problem, TerminalRef, Wire } from "../../domain/types.ts";
 import ResultPanel from "./ResultPanel";
 import { useWiring } from "./useWiring";
@@ -19,6 +20,15 @@ export default function PracticeView({ problem }: { problem: Problem }) {
   // 채점한 시점의 결선. 결선이 바뀌면 이전 결과는 숨긴다.
   const [gradedWires, setGradedWires] = useState<readonly Wire[] | null>(null);
   const isGraded = gradedWires !== null && gradedWires === wiring.wires;
+  // 힌트를 요청한 시점의 결선. 결선이 바뀌면 힌트를 숨긴다.
+  const [hintWires, setHintWires] = useState<readonly Wire[] | null>(null);
+  const hint = useMemo(
+    () =>
+      hintWires !== null && hintWires === wiring.wires
+        ? getNextHint(problem, wiring.wires)
+        : null,
+    [hintWires, problem, wiring.wires],
+  );
 
   const { cancelPending } = wiring;
   useEffect(() => {
@@ -35,15 +45,16 @@ export default function PracticeView({ problem }: { problem: Problem }) {
   );
 
   const highlights: TerminalHighlights = useMemo(() => {
-    if (!result) return EMPTY_HIGHLIGHTS;
+    const hinted = new Set<TerminalRef>(hintTerminals(hint));
+    if (!result) return { ...EMPTY_HIGHLIGHTS, hint: hinted };
     return {
       missing: new Set<TerminalRef>(
         result.missing.flatMap(({ fragments }) => fragments.flat()),
       ),
       short: new Set<TerminalRef>(result.shorts.flatMap(({ terminals }) => terminals)),
-      hint: new Set<TerminalRef>(),
+      hint: hinted,
     };
-  }, [result]);
+  }, [result, hint]);
 
   const handleReset = () => {
     if (wiring.wires.length === 0) return;
@@ -59,6 +70,13 @@ export default function PracticeView({ problem }: { problem: Problem }) {
           className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
         >
           채점하기
+        </button>
+        <button
+          type="button"
+          onClick={() => setHintWires(wiring.wires)}
+          className="rounded-lg border border-purple-300 bg-purple-50 px-4 py-2 text-sm font-semibold text-purple-800 hover:bg-purple-100"
+        >
+          힌트 보기
         </button>
         <button
           type="button"
@@ -87,6 +105,12 @@ export default function PracticeView({ problem }: { problem: Problem }) {
           : "단자 두 개를 차례로 클릭하면 전선이 연결됩니다. 전선을 클릭하면 지워집니다."}
       </p>
 
+      {hint && (
+        <p className="rounded-lg bg-purple-50 px-4 py-3 text-sm text-purple-900" role="status">
+          {describeHint(problem, hint)}
+        </p>
+      )}
+
       <WiringBoard
         problem={problem}
         wires={wiring.wires}
@@ -99,4 +123,21 @@ export default function PracticeView({ problem }: { problem: Problem }) {
       {result && <ResultPanel problem={problem} result={result} />}
     </div>
   );
+}
+
+const hintTerminals = (hint: Hint | null): TerminalRef[] => {
+  if (hint?.type === "connect") return [hint.from, hint.to];
+  if (hint?.type === "remove") return [...hint.wire];
+  return [];
+};
+
+function describeHint(problem: Problem, hint: Hint): string {
+  switch (hint.type) {
+    case "connect":
+      return `💡 보라색으로 표시된 두 단자를 이어 보세요: [${describeTerminalDetail(problem, hint.from)}] ↔ [${describeTerminalDetail(problem, hint.to)}]`;
+    case "remove":
+      return `💡 ${describeTerminal(problem, hint.wire[0])} - ${describeTerminal(problem, hint.wire[1])} 전선은 잘못 이어졌어요. 그 전선을 클릭해서 지워 보세요.`;
+    case "done":
+      return "🎉 필요한 전선을 모두 이었어요! 채점하기를 눌러 확인해 보세요.";
+  }
 }
