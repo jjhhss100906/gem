@@ -24,7 +24,7 @@ export default async function PracticePage({
   return (
     <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
       <div>
-        <Link href="/" className="text-sm text-blue-600 hover:underline">
+        <Link href="/practice" className="text-sm text-blue-600 hover:underline">
           ← 문제 목록
         </Link>
         <p className="mt-3 text-sm font-medium text-blue-600">
