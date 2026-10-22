@@ -5,6 +5,7 @@ import { gradeWiring } from "../../domain/grading.ts";
 import { getNextHint, type Hint } from "../../domain/hint.ts";
 import { describeTerminal, describeTerminalDetail } from "../../domain/labels.ts";
 import type { Problem, TerminalRef, Wire } from "../../domain/types.ts";
+import PoweredBoard from "./PoweredBoard";
 import ResultPanel from "./ResultPanel";
 import { useProgress } from "../progress/useProgress";
 import { useWiring } from "./useWiring";
@@ -22,6 +23,8 @@ const EMPTY_HIGHLIGHTS: TerminalHighlights = {
 export default function PracticeView({ problem }: { problem: Problem }) {
   const wiring = useWiring(problem.id);
   const { complete, isCompleted } = useProgress();
+  // 전원을 넣고 시험하는 중인지. 켜져 있는 동안에는 전선을 고칠 수 없다.
+  const [powerOn, setPowerOn] = useState(false);
   // 채점한 시점의 결선. 결선이 바뀌면 이전 결과는 숨긴다.
   const [gradedWires, setGradedWires] = useState<readonly Wire[] | null>(null);
   const isGraded = gradedWires !== null && gradedWires === wiring.wires;
@@ -66,9 +69,42 @@ export default function PracticeView({ problem }: { problem: Problem }) {
     if (window.confirm("모든 전선을 지울까요?")) wiring.reset();
   };
 
+  const powerButton = (
+    <button
+      type="button"
+      onClick={() => {
+        setPowerOn((on) => !on);
+        wiring.cancelPending();
+      }}
+      aria-pressed={powerOn}
+      className={`rounded-xl border-2 border-b-4 px-4 py-2 text-sm font-bold transition active:translate-y-0.5 active:border-b-2 ${
+        powerOn
+          ? "border-red-700 bg-red-500 text-white"
+          : "border-amber-500 bg-amber-300 text-amber-950 hover:bg-amber-200"
+      }`}
+    >
+      {powerOn ? "⏻ 전원 끄기" : "🔌 전원 넣고 시험하기"}
+    </button>
+  );
+
+  if (powerOn) {
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          {powerButton}
+          <span className="text-sm text-slate-600">
+            전원이 켜져 있는 동안에는 전선을 고칠 수 없어요.
+          </span>
+        </div>
+        <PoweredBoard problem={problem} wires={wiring.wires} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
+        {powerButton}
         <button
           type="button"
           onClick={() => {
