@@ -17,6 +17,8 @@ export default function LadderDiagram({ rungs, label, getActive }: LadderDiagram
     <svg
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       className="h-auto w-full rounded-xl border border-slate-200 bg-white"
+      // 작은 회로가 지나치게 커지지 않도록 원래 크기까지만 늘린다.
+      style={{ maxWidth: layout.width }}
       role="img"
       aria-label={label}
     >
