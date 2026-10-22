@@ -79,3 +79,19 @@ for (const problem of PROBLEMS) {
     }
   });
 }
+
+test("shows current only on the path that feeds a lit load, not on dead-end branches", () => {
+  const wires = chainWiring(selfHoldingProblem.answerNets);
+  const result = runBoard(selfHoldingProblem, wires, [{}]);
+  const flowing = (a, b) =>
+    result.flowing[wires.findIndex(([x, y]) => x === a && y === b)];
+
+  // 정지 상태: GL만 켜져 있다.
+  assert.deepEqual([...result.energized], ["GL"]);
+  assert.equal(flowing("POWER.R", "EOCR.95"), true);
+  assert.equal(flowing("MC.22", "GL.X1"), true);
+  // 트립 접점(97-98)은 떨어져 있으니 95-97 가지에는 전류가 없다.
+  assert.equal(flowing("EOCR.95", "EOCR.97"), false);
+  // MC 코일 쪽 길도 PB1이 떨어져 있으니 흐르지 않는다.
+  assert.equal(flowing("PB1.2", "MC.14"), false);
+});
