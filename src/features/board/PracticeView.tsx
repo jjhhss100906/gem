@@ -11,6 +11,7 @@ import WiringBoard, { type TerminalHighlights } from "./WiringBoard";
 const EMPTY_HIGHLIGHTS: TerminalHighlights = {
   missing: new Set(),
   short: new Set(),
+  hint: new Set(),
 };
 
 export default function PracticeView({ problem }: { problem: Problem }) {
@@ -40,6 +41,7 @@ export default function PracticeView({ problem }: { problem: Problem }) {
         result.missing.flatMap(({ fragments }) => fragments.flat()),
       ),
       short: new Set<TerminalRef>(result.shorts.flatMap(({ terminals }) => terminals)),
+      hint: new Set<TerminalRef>(),
     };
   }, [result]);
 

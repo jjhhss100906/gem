@@ -29,6 +29,8 @@ const WIRE_COLORS = [
 export interface TerminalHighlights {
   missing: ReadonlySet<TerminalRef>;
   short: ReadonlySet<TerminalRef>;
+  // 힌트가 가리키는 단자
+  hint: ReadonlySet<TerminalRef>;
 }
 
 interface WiringBoardProps {
@@ -61,6 +63,7 @@ export default function WiringBoard({
 
   const terminalFill = (terminal: TerminalRef): string => {
     if (terminal === pending) return "#2563eb";
+    if (highlights.hint.has(terminal)) return "#e9d5ff";
     if (highlights.short.has(terminal)) return "#fecaca";
     if (highlights.missing.has(terminal)) return "#fed7aa";
     return "#ffffff";
@@ -68,6 +71,7 @@ export default function WiringBoard({
 
   const terminalStroke = (terminal: TerminalRef): string => {
     if (terminal === pending) return "#1d4ed8";
+    if (highlights.hint.has(terminal)) return "#9333ea";
     if (highlights.short.has(terminal)) return "#dc2626";
     if (highlights.missing.has(terminal)) return "#ea580c";
     return "#475569";
