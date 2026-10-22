@@ -4,19 +4,18 @@ import type { KeyboardEvent } from "react";
 import { DEVICE_SPECS, toTerminalRef } from "../../domain/devices.ts";
 import { describeTerminal, describeTerminalDetail } from "../../domain/labels.ts";
 import type { Problem, TerminalRef, Wire } from "../../domain/types.ts";
+import type { BoardSimulation } from "../../domain/boardSimulate.ts";
+import DeviceFace from "./DeviceFace";
 import {
-  BOX_HEIGHT,
-  BOX_WIDTH,
+  ductY,
   getBoardSize,
-  getDeviceOrigin,
-  getTerminalPoints,
-  routeWire,
   getTerminalAnchors,
+  getTerminalPoints,
+  gutterX,
+  routeWire,
   TERMINAL_RADIUS,
   toRoundedPath,
 } from "./geometry.ts";
-import type { BoardSimulation } from "../../domain/boardSimulate.ts";
-import { lampColor } from "../ladder/LadderSymbol";
 import { wireKey } from "./wiring.ts";
 
 const WIRE_COLORS = [
@@ -68,6 +67,8 @@ export default function WiringBoard({
   const { width, height } = getBoardSize(problem);
   const points = getTerminalPoints(problem);
   const anchors = getTerminalAnchors(problem);
+  const maxRow = Math.max(...problem.devices.map(({ position }) => position.row));
+  const maxCol = Math.max(...problem.devices.map(({ position }) => position.col));
 
   const terminalFill = (terminal: TerminalRef): string => {
     if (terminal === pending) return "#2563eb";
@@ -88,67 +89,36 @@ export default function WiringBoard({
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
-      className="h-auto w-full select-none rounded-xl border border-slate-200 bg-slate-50"
+      className="h-auto w-full select-none rounded-2xl border-2 border-slate-300 bg-[#eef1f5]"
       // 기구가 적은 문제에서 상자가 지나치게 커지지 않도록 원래 크기의 1.25배까지만 늘린다.
       style={{ maxWidth: width * 1.25 }}
       role="application"
       aria-label={`${problem.title} 제어판`}
     >
-      {problem.devices.map((device) => {
-        const spec = DEVICE_SPECS[device.kind];
-        const origin = getDeviceOrigin(device);
-        const isOn = power?.energized.has(device.id) ?? false;
-        const isLamp = device.kind === "LAMP";
-        return (
-          <g key={device.id}>
-            <rect
-              x={origin.x}
-              y={origin.y}
-              width={BOX_WIDTH}
-              height={BOX_HEIGHT}
-              rx={12}
-              fill={isOn && isLamp ? lampColor(device.label) : "#ffffff"}
-              fillOpacity={isOn && isLamp ? 0.35 : 1}
-              stroke={isOn ? (isLamp ? lampColor(device.label) : "#3b82f6") : "#cbd5e1"}
-              strokeWidth={isOn ? 4 : 1.5}
-            />
-            {isOn && (
-              <text
-                x={origin.x + BOX_WIDTH - 14}
-                y={origin.y + BOX_HEIGHT - 14}
-                textAnchor="end"
-                className={`text-[12px] font-bold ${isLamp ? "fill-slate-900" : "fill-blue-600"}`}
-              >
-                {isLamp ? "💡 켜짐" : "⚙️ 동작 중"}
-              </text>
-            )}
-            <text
-              x={origin.x + 14}
-              y={origin.y + 26}
-              className="fill-slate-900 text-[15px] font-semibold"
-            >
-              {device.label}
-            </text>
-            <text
-              x={origin.x + 14}
-              y={origin.y + 46}
-              className="fill-slate-500 text-[11px]"
-            >
-              {spec.name}
-            </text>
-            {spec.needsVerification && (
-              <text
-                x={origin.x + BOX_WIDTH - 14}
-                y={origin.y + 26}
-                textAnchor="end"
-                className="fill-amber-600 text-[10px] font-medium"
-              >
-                핀 확인 필요
-              </text>
-            )}
-          </g>
-        );
-      })}
+      <defs>
+        {/* 배선 덕트: 회색 바탕에 홈이 파인 무늬 */}
+        <pattern id="duct" width="14" height="14" patternUnits="userSpaceOnUse">
+          <rect width="14" height="14" fill="#d5dbe3" />
+          <rect x="5" width="4" height="14" fill="#c4ccd6" />
+        </pattern>
+      </defs>
+      {/* 실제 제어판처럼 기구 사이로 배선 덕트를 깐다. */}
+      <g aria-hidden>
+        {Array.from({ length: maxRow + 2 }, (_, i) => i - 1).map((duct) => (
+          <rect key={`duct-${duct}`} x={8} y={ductY(duct) - 18} width={width - 16} height={36} rx={6} fill="url(#duct)" />
+        ))}
+        {Array.from({ length: maxCol + 1 }, (_, col) => (
+          <rect key={`gutter-${col}`} x={gutterX(col) - 12} y={8} width={24} height={height - 16} rx={6} fill="url(#duct)" />
+        ))}
+      </g>
+
+      {problem.devices.map((device) => (
+        <DeviceFace
+          key={device.id}
+          device={device}
+          isOn={power?.energized.has(device.id) ?? false}
+        />
+      ))}
 
       {wires.map((wire, index) => {
         const from = anchors.get(wire[0]);
@@ -158,19 +128,31 @@ export default function WiringBoard({
         const label = `${describeTerminal(problem, wire[0])} - ${describeTerminal(problem, wire[1])} 전선 삭제`;
         return (
           <g key={wireKey(wire)}>
+            {/* 실제 전선처럼 어두운 피복 테두리 위에 색 선을 겹친다. */}
+            <path
+              d={path}
+              fill="none"
+              stroke="#0f172a"
+              strokeOpacity={0.35}
+              strokeWidth={7}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              pointerEvents="none"
+            />
             <path
               d={path}
               fill="none"
               stroke={WIRE_COLORS[index % WIRE_COLORS.length]}
-              strokeWidth={3}
+              strokeWidth={4.5}
               strokeLinecap="round"
+              strokeLinejoin="round"
               pointerEvents="none"
             />
             {power?.flowing[index] && (
               <path
                 d={path}
                 fill="none"
-                stroke="#facc15"
+                stroke="#fde047"
                 strokeWidth={3}
                 strokeDasharray="6 14"
                 strokeLinecap="round"
@@ -214,19 +196,23 @@ export default function WiringBoard({
               onKeyDown={onActivate(() => onTerminalClick(ref))}
             >
               <title>{detail}</title>
+              {/* 금속 단자: 바깥 고리 + 번호가 적힌 머리 */}
+              <circle cx={point.x} cy={point.y + 2} r={TERMINAL_RADIUS} fill="#94a3b8" />
               <circle
                 cx={point.x}
                 cy={point.y}
                 r={TERMINAL_RADIUS}
                 fill={terminalFill(ref)}
                 stroke={terminalStroke(ref)}
-                strokeWidth={2}
+                strokeWidth={2.5}
               />
               <text
                 x={point.x}
-                y={point.y + 26}
+                y={point.y + 4}
                 textAnchor="middle"
-                className="fill-slate-700 text-[11px] font-medium"
+                className={`pointer-events-none text-[11px] font-extrabold ${
+                  ref === pending ? "fill-white" : "fill-slate-700"
+                }`}
               >
                 {terminal.pin}
               </text>
