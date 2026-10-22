@@ -33,3 +33,17 @@ export function getNextHint(problem: Problem, wires: readonly Wire[]): Hint {
   const [first, second] = missing.fragments;
   return { type: "connect", from: leastUsed(first), to: leastUsed(second) };
 }
+
+// 따라 하기 진행 상황: 필요한 전선 수와 그중 이미 이은 수.
+// 같은 묶음 안에서 아직 떨어진 조각 수만큼 전선이 더 필요하다.
+export function getWiringProgress(
+  problem: Problem,
+  wires: readonly Wire[],
+): { done: number; total: number } {
+  const total = problem.answerNets.reduce((sum, net) => sum + net.length - 1, 0);
+  const remaining = gradeWiring(problem, wires).missing.reduce(
+    (sum, { fragments }) => sum + fragments.length - 1,
+    0,
+  );
+  return { done: total - remaining, total };
+}
