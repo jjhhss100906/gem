@@ -13,7 +13,7 @@ export const CELL_HEIGHT = BOX_HEIGHT + DUCT_HEIGHT;
 const TERMINALS_PER_ROW = 4;
 const TERMINAL_GAP = 44;
 const TERMINAL_TOP = 78;
-export const TERMINAL_RADIUS = 11;
+export const TERMINAL_RADIUS = 14;
 
 export interface Point {
   x: number;
@@ -111,8 +111,8 @@ export const getTerminalAnchors = (problem: Problem): Map<TerminalRef, TerminalA
   return anchors;
 };
 
-const ductY = (duct: number): number => DUCT_HEIGHT / 2 + (duct + 1) * CELL_HEIGHT;
-const gutterX = (col: number): number => GUTTER_WIDTH / 2 + col * CELL_WIDTH;
+export const ductY = (duct: number): number => DUCT_HEIGHT / 2 + (duct + 1) * CELL_HEIGHT;
+export const gutterX = (col: number): number => GUTTER_WIDTH / 2 + col * CELL_WIDTH;
 
 // 전선 경로의 꺾이는 점들. 실제 배선처럼 수직 · 수평으로만 움직인다.
 // index마다 덕트 안에서 조금씩 다른 높이(차선)를 써서 전선이 겹치지 않게 한다.
