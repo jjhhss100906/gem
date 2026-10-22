@@ -2,6 +2,7 @@ import { findProblem } from "../problems/index.ts";
 import { buttonsLesson } from "./lessons/buttons.ts";
 import { coilLesson } from "./lessons/coil.ts";
 import { eocrLesson } from "./lessons/eocr.ts";
+import { firstStepLesson } from "./lessons/firstStep.ts";
 import { mcLesson } from "./lessons/mc.ts";
 import { pathLesson } from "./lessons/path.ts";
 import { selfHoldingLesson } from "./lessons/selfHolding.ts";
@@ -29,6 +30,7 @@ export const COURSE: Unit[] = [
     icon: "🧰",
     color: "blue",
     items: [
+      lesson(firstStepLesson),
       lesson(buttonsLesson),
       lesson(mcLesson),
       lesson(eocrLesson),
