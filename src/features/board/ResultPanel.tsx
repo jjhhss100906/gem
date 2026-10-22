@@ -15,8 +15,8 @@ export default function ResultPanel({ problem, result }: ResultPanelProps) {
   if (result.isCorrect) {
     return (
       <section className="rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
-        <p className="font-semibold">정답입니다!</p>
-        <p className="mt-1 text-sm">모든 단자가 회로도대로 연결되었습니다.</p>
+        <p className="font-semibold">🎉 정답이에요!</p>
+        <p className="mt-1 text-sm">회로도대로 전부 잘 이었어요. 다음 문제에도 도전해 보세요.</p>
         {result.overloadedTerminals.length > 0 && (
           <OverloadWarning problem={problem} result={result} />
         )}
@@ -27,14 +27,14 @@ export default function ResultPanel({ problem, result }: ResultPanelProps) {
   return (
     <section className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900">
       <div>
-        <p className="font-semibold">아직 틀린 결선이 있습니다.</p>
+        <p className="font-semibold">아직 고칠 곳이 있어요.</p>
         <p className="mt-1 text-sm">
-          빠진 연결 {result.missing.length}곳 · 잘못된 연결 {result.shorts.length}곳
+          아직 안 이은 곳 {result.missing.length}곳 · 잘못 이은 곳 {result.shorts.length}곳
           {result.invalidWires.length > 0 &&
             ` · 알 수 없는 단자 전선 ${result.invalidWires.length}개`}
         </p>
         <p className="mt-1 text-xs text-red-700">
-          제어판에서 주황색은 빠진 연결, 빨간색은 잘못 연결된 단자입니다.
+          제어판에서 주황색 단자는 더 이어야 하는 곳, 빨간색 단자는 잘못 이은 곳이에요. 어려우면 힌트 보기를 눌러 보세요.
         </p>
       </div>
 
@@ -45,15 +45,14 @@ export default function ResultPanel({ problem, result }: ResultPanelProps) {
         <ul className="mt-2 space-y-2">
           {result.missing.map(({ netIndex, fragments }) => (
             <li key={`missing-${netIndex}`}>
-              <span className="font-medium text-orange-700">빠진 연결</span>:{" "}
-              {fragments.map((fragment) => `[${names(fragment)}]`).join(" ↔ ")}가
-              서로 이어져야 합니다.
+              <span className="font-medium text-orange-700">더 이어야 해요</span>:{" "}
+              {fragments.map((fragment) => `[${names(fragment)}]`).join(" ↔ ")}
             </li>
           ))}
           {result.shorts.map(({ terminals }) => (
             <li key={`short-${terminals.join()}`}>
-              <span className="font-medium text-red-700">잘못된 연결</span>: [
-              {names(terminals)}]에 서로 다른 점이 함께 연결되었습니다.
+              <span className="font-medium text-red-700">잘못 이었어요</span>: [
+              {names(terminals)}]는 서로 이어지면 안 되는 단자가 섞여 있어요.
             </li>
           ))}
         </ul>
@@ -70,7 +69,7 @@ function OverloadWarning({ problem, result }: ResultPanelProps) {
   return (
     <p className="mt-2 rounded-lg bg-amber-100 px-3 py-2 text-xs text-amber-900">
       한 단자에 전선이 {MAX_WIRES_PER_TERMINAL}가닥을 넘으면 실기에서 감점될 수
-      있습니다:{" "}
+      있어요:{" "}
       {result.overloadedTerminals
         .map(
           ({ terminal, wireCount }) =>
