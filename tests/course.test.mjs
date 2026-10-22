@@ -70,3 +70,11 @@ test("opens only the first unfinished path item", () => {
   assert.equal(statuses.get(second), "current");
   assert.equal(statuses.get(third), "locked");
 });
+
+test("every wiring problem appears somewhere on the learning path", async () => {
+  const { PROBLEMS } = await import("../src/domain/problems/index.ts");
+  const onPath = new Set(
+    PATH_ITEMS.flatMap((item) => (item.kind === "practice" ? [item.problemId] : [])),
+  );
+  for (const problem of PROBLEMS) assert.ok(onPath.has(problem.id), problem.id);
+});
