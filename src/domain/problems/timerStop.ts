@@ -8,7 +8,8 @@ import type { Problem } from "../types.ts";
 // - 동작 중 PB0을 누르거나 EOCR이 트립되면 즉시 정지한다.
 export const timerStopProblem: Problem = {
   id: "timer-stop",
-  title: "샘플 2. 타이머 자동 정지 회로",
+  level: 3,
+  title: "타이머 자동 정지 회로",
   description:
     "PB1로 MC를 기동하면 타이머가 함께 동작하고, 설정 시간이 지나면 타이머 한시 b접점으로 MC가 자동 정지합니다. 운전 중 RL, 정지 중 GL이 점등됩니다.",
   devices: [

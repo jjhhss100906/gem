@@ -59,8 +59,12 @@ export interface LadderRung {
   note?: string;
 }
 
+// 문제 단계: 1 입문, 2 기본, 3 시험형
+export type ProblemLevel = 1 | 2 | 3;
+
 export interface Problem {
   id: string;
+  level: ProblemLevel;
   title: string;
   description: string;
   devices: DeviceInstance[];

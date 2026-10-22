@@ -8,7 +8,8 @@ import type { Problem } from "../types.ts";
 // - 과전류로 EOCR이 트립되면 95-96이 열려 회로가 차단되고 97-98로 YL이 점등된다.
 export const selfHoldingProblem: Problem = {
   id: "self-holding",
-  title: "샘플 1. 자기유지 회로와 표시등",
+  level: 3,
+  title: "자기유지 회로와 표시등 · EOCR",
   description:
     "PB1로 MC를 기동하고 자기유지하며, PB0으로 정지합니다. 운전 중에는 RL, 정지 중에는 GL이 점등되고 EOCR 트립 시 YL이 점등됩니다.",
   devices: [
