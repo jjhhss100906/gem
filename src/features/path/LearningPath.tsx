@@ -14,17 +14,17 @@ import { useProgress } from "../progress/useProgress";
 // Tailwind가 클래스를 찾을 수 있도록 색마다 전체 클래스 이름을 적어 둔다.
 const UNIT_COLORS: Record<Unit["color"], { banner: string; node: string; ring: string }> = {
   blue: {
-    banner: "bg-blue-500 border-blue-700",
+    banner: "bg-gradient-to-br from-sky-400 to-blue-600 border-blue-700",
     node: "bg-blue-500 border-blue-700",
     ring: "ring-blue-200",
   },
   green: {
-    banner: "bg-green-500 border-green-700",
+    banner: "bg-gradient-to-br from-lime-400 to-green-600 border-green-700",
     node: "bg-green-500 border-green-700",
     ring: "ring-green-200",
   },
   amber: {
-    banner: "bg-amber-400 border-amber-600",
+    banner: "bg-gradient-to-br from-yellow-300 to-amber-500 border-amber-600",
     node: "bg-amber-400 border-amber-600",
     ring: "ring-amber-200",
   },
@@ -59,11 +59,21 @@ export default function LearningPath() {
         const colors = UNIT_COLORS[unit.color];
         return (
           <section key={unit.id} aria-labelledby={unit.id}>
-            <div className={`rounded-2xl border-b-4 p-4 text-white ${colors.banner}`}>
-              <h2 id={unit.id} className="text-lg font-extrabold">
-                {unit.title}
-              </h2>
-              <p className="text-sm opacity-90">{unit.subtitle}</p>
+            <div
+              className={`flex items-center gap-3 rounded-3xl border-b-4 p-4 text-white shadow-sm ${colors.banner}`}
+            >
+              <div className="flex-1">
+                <h2 id={unit.id} className="text-xl drop-shadow-sm">
+                  {unit.title}
+                </h2>
+                <p className="mt-0.5 text-sm font-medium opacity-95">{unit.subtitle}</p>
+              </div>
+              <span
+                className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/25 text-3xl"
+                aria-hidden
+              >
+                {unit.icon}
+              </span>
             </div>
 
             <ol className="mt-8 flex flex-col items-center gap-7">
