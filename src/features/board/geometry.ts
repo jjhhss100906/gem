@@ -94,3 +94,12 @@ export const reflowDevices = (problem: Problem, columns: number): Problem => {
     })),
   };
 };
+
+// 전선이 휘는 정도. 같은 높이의 단자를 잇는 긴 전선은 사이에 있는 단자를 지나가
+// 그 단자에서 나온 선처럼 보이지 않도록 거리에 비례해 크게 휜다.
+export const getWireBend = (from: Point, to: Point, index: number): number => {
+  const base = 18 + (index % 3) * 10;
+  const dx = Math.abs(to.x - from.x);
+  const dy = Math.abs(to.y - from.y);
+  return dy < TERMINAL_RADIUS * 2 ? Math.max(base, dx * 0.3) : base;
+};

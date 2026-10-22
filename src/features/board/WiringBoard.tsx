@@ -10,6 +10,7 @@ import {
   getBoardSize,
   getDeviceOrigin,
   getTerminalPoints,
+  getWireBend,
   getWirePath,
   TERMINAL_RADIUS,
 } from "./geometry.ts";
@@ -151,7 +152,7 @@ export default function WiringBoard({
         const from = points.get(wire[0]);
         const to = points.get(wire[1]);
         if (!from || !to) return null;
-        const path = getWirePath(from, to, 18 + (index % 3) * 10);
+        const path = getWirePath(from, to, getWireBend(from, to, index));
         const label = `${describeTerminal(problem, wire[0])} - ${describeTerminal(problem, wire[1])} 전선 삭제`;
         return (
           <g key={wireKey(wire)}>
