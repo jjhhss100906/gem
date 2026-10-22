@@ -21,7 +21,7 @@ const EMPTY_HIGHLIGHTS: TerminalHighlights = {
 
 export default function PracticeView({ problem }: { problem: Problem }) {
   const wiring = useWiring(problem.id);
-  const { complete } = useProgress();
+  const { complete, isCompleted } = useProgress();
   // 채점한 시점의 결선. 결선이 바뀌면 이전 결과는 숨긴다.
   const [gradedWires, setGradedWires] = useState<readonly Wire[] | null>(null);
   const isGraded = gradedWires !== null && gradedWires === wiring.wires;
@@ -73,7 +73,10 @@ export default function PracticeView({ problem }: { problem: Problem }) {
           type="button"
           onClick={() => {
             setGradedWires(wiring.wires);
-            if (gradeWiring(problem, wiring.wires).isCorrect) complete(problem.id, PRACTICE_XP);
+            // 같은 정답을 여러 번 채점해 XP를 쌓지 않도록 처음 맞혔을 때만 준다.
+            if (!isCompleted(problem.id) && gradeWiring(problem, wiring.wires).isCorrect) {
+              complete(problem.id, PRACTICE_XP);
+            }
           }}
           className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
         >
