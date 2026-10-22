@@ -47,18 +47,25 @@ const segmentSlots = (segment: LadderSegment): number =>
 const segmentRows = (segment: LadderSegment): number =>
   segment.type === "parallel" ? Math.max(1, segment.branches.length) : 1;
 
-// 가로선 하나를 나눈다. 맨 끝의 코일 · 램프는 오른쪽 모선 바로 앞에 붙인다.
+// 코일 · 램프로 끝나는 요소, 또는 모든 가지가 코일 · 램프로 끝나는 병렬 블록
+const isLoadBlock = (segment: LadderSegment): boolean =>
+  segment.type === "parallel"
+    ? segment.branches.every((branch) => {
+        const last = branch.at(-1);
+        return last !== undefined && isLoad(last);
+      })
+    : isLoad(segment);
+
+// 가로선 하나를 나눈다. 맨 끝의 부하(코일 · 램프)는 오른쪽 모선 바로 앞에 붙인다.
 const splitRung = (rung: LadderRung) => {
   const last = rung.segments.at(-1);
-  return last && isLoad(last)
+  return last && isLoadBlock(last)
     ? { body: rung.segments.slice(0, -1), load: last }
     : { body: rung.segments, load: null };
 };
 
-const rungSlots = (rung: LadderRung): number => {
-  const { body, load } = splitRung(rung);
-  return body.reduce((sum, segment) => sum + segmentSlots(segment), 0) + (load ? 1 : 0);
-};
+const rungSlots = (rung: LadderRung): number =>
+  rung.segments.reduce((sum, segment) => sum + segmentSlots(segment), 0);
 
 const rungRows = (rung: LadderRung): number =>
   Math.max(1, ...rung.segments.map(segmentRows));
@@ -72,6 +79,52 @@ export function layoutLadder(rungs: LadderRung[]): LadderLayout {
   const elements: PlacedElement[] = [];
   const notes: LadderLayout["notes"] = [];
 
+  // 요소 또는 병렬 블록을 start부터 놓고 끝 x좌표를 돌려준다.
+  // alignLoads면 각 가지의 마지막 부하를 블록 오른쪽 끝 칸에 맞춘다.
+  const placeSegment = (
+    segment: LadderSegment,
+    start: number,
+    y: number,
+    alignLoads: boolean,
+  ): number => {
+    if (segment.type !== "parallel") {
+      elements.push({ element: segment, x: start + SLOT_WIDTH / 2, y });
+      return start + SLOT_WIDTH;
+    }
+
+    const blockEnd = start + segmentSlots(segment) * SLOT_WIDTH;
+    segment.branches.forEach((branch, row) => {
+      const branchY = y + row * ROW_HEIGHT;
+      const leading = alignLoads ? branch.slice(0, -1) : branch;
+      leading.forEach((element, index) => {
+        elements.push({
+          element,
+          x: start + index * SLOT_WIDTH + SLOT_WIDTH / 2,
+          y: branchY,
+        });
+      });
+      // 짧은 가지는 선으로 이어 블록 끝(또는 끝 칸의 부하)까지 맞춘다.
+      const leadingEnd = start + leading.length * SLOT_WIDTH;
+      const fillEnd = alignLoads ? blockEnd - SLOT_WIDTH : blockEnd;
+      if (leadingEnd < fillEnd) {
+        lines.push({ x1: leadingEnd, y1: branchY, x2: fillEnd, y2: branchY });
+      }
+      const load = branch.at(-1);
+      if (alignLoads && load) {
+        elements.push({ element: load, x: blockEnd - SLOT_WIDTH / 2, y: branchY });
+      }
+    });
+    if (segment.branches.length > 1) {
+      const bottomY = y + (segment.branches.length - 1) * ROW_HEIGHT;
+      lines.push({ x1: start, y1: y, x2: start, y2: bottomY });
+      // 오른쪽 모선에 붙는 블록은 모선이 가지를 잇는다.
+      if (blockEnd < rightRailX) {
+        lines.push({ x1: blockEnd, y1: y, x2: blockEnd, y2: bottomY });
+      }
+    }
+    return blockEnd;
+  };
+
   let rungTop = PADDING_TOP;
   for (const rung of rungs) {
     const y = rungTop + ROW_HEIGHT / 2;
@@ -79,43 +132,14 @@ export function layoutLadder(rungs: LadderRung[]): LadderLayout {
     let cursor = leftRailX;
 
     for (const segment of body) {
-      if (segment.type !== "parallel") {
-        elements.push({ element: segment, x: cursor + SLOT_WIDTH / 2, y });
-        cursor += SLOT_WIDTH;
-        continue;
-      }
-
-      const blockEnd = cursor + segmentSlots(segment) * SLOT_WIDTH;
-      segment.branches.forEach((branch, row) => {
-        const branchY = y + row * ROW_HEIGHT;
-        branch.forEach((element, index) => {
-          elements.push({
-            element,
-            x: cursor + index * SLOT_WIDTH + SLOT_WIDTH / 2,
-            y: branchY,
-          });
-        });
-        // 짧은 가지는 병렬 블록 끝까지 선으로 잇는다.
-        const branchEnd = cursor + branch.length * SLOT_WIDTH;
-        if (branchEnd < blockEnd) {
-          lines.push({ x1: branchEnd, y1: branchY, x2: blockEnd, y2: branchY });
-        }
-      });
-      if (segment.branches.length > 1) {
-        const bottomY = y + (segment.branches.length - 1) * ROW_HEIGHT;
-        lines.push({ x1: cursor, y1: y, x2: cursor, y2: bottomY });
-        lines.push({ x1: blockEnd, y1: y, x2: blockEnd, y2: bottomY });
-      }
-      cursor = blockEnd;
+      cursor = placeSegment(segment, cursor, y, false);
     }
 
-    const loadStart = load ? rightRailX - SLOT_WIDTH : rightRailX;
+    const loadStart = load ? rightRailX - segmentSlots(load) * SLOT_WIDTH : rightRailX;
     if (cursor < loadStart) {
       lines.push({ x1: cursor, y1: y, x2: loadStart, y2: y });
     }
-    if (load) {
-      elements.push({ element: load, x: rightRailX - SLOT_WIDTH / 2, y });
-    }
+    if (load) placeSegment(load, loadStart, y, true);
     if (rung.note) {
       notes.push({ text: rung.note, x: rightRailX + 14, y });
     }
