@@ -87,3 +87,12 @@ for (const item of PROBLEMS) {
     }
   });
 }
+
+for (const item of PROBLEMS) {
+  test(`problem "${item.id}" accepts its reference wiring within the wire limit`, () => {
+    const result = gradeWiring(item, chainWiring(item.answerNets));
+
+    assert.equal(result.isCorrect, true);
+    assert.deepEqual(result.overloadedTerminals, []);
+  });
+}
