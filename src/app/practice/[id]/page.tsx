@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DEVICE_SPECS } from "@/domain/devices.ts";
+import { LEVEL_LABELS } from "@/domain/labels.ts";
 import { findProblem, PROBLEMS } from "@/domain/problems/index.ts";
 import PracticeView from "@/features/board/PracticeView";
 import LadderSimulator from "@/features/ladder/LadderSimulator";
@@ -14,6 +16,7 @@ export default async function PracticePage({
   const { id } = await params;
   const problem = findProblem(id);
   if (!problem) notFound();
+  const kinds = [...new Set(problem.devices.map(({ kind }) => kind))];
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
@@ -21,8 +24,23 @@ export default async function PracticePage({
         <Link href="/" className="text-sm text-blue-600 hover:underline">
           ← 문제 목록
         </Link>
-        <h1 className="mt-2 text-2xl font-bold">{problem.title}</h1>
+        <p className="mt-3 text-sm font-medium text-blue-600">
+          {LEVEL_LABELS[problem.level]} 문제
+        </p>
+        <h1 className="mt-1 text-2xl font-bold">{problem.title}</h1>
         <p className="mt-1 text-slate-600">{problem.description}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-slate-500">나오는 기구:</span>
+          {kinds.map((kind) => (
+            <Link
+              key={kind}
+              href={`/learn/devices#${kind}`}
+              className="rounded-full border border-slate-300 bg-white px-3 py-0.5 hover:border-blue-400 hover:text-blue-700"
+            >
+              {DEVICE_SPECS[kind].name}
+            </Link>
+          ))}
+        </div>
       </div>
 
       <section className="space-y-2">
