@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findProblem, PROBLEMS } from "@/domain/problems/index.ts";
 import PracticeView from "@/features/board/PracticeView";
-import LadderDiagram from "@/features/ladder/LadderDiagram";
+import LadderSimulator from "@/features/ladder/LadderSimulator";
 
 export function generateStaticParams() {
   return PROBLEMS.map((problem) => ({ id: problem.id }));
@@ -26,9 +26,16 @@ export default async function PracticePage({
       </div>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">회로도</h2>
+        <h2 className="text-lg font-semibold">회로도 · 동작 체험</h2>
+        <p className="text-sm text-slate-600">
+          결선하기 전에 버튼을 눌러 보며 회로가 어떻게 움직이는지 먼저 확인해 보세요.
+        </p>
         <div className="max-w-3xl">
-          <LadderDiagram rungs={problem.ladder} label={`${problem.title} 회로도`} />
+          <LadderSimulator
+            rungs={problem.ladder}
+            devices={problem.devices}
+            label={`${problem.title} 회로도`}
+          />
         </div>
       </section>
 
