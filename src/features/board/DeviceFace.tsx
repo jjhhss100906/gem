@@ -102,7 +102,7 @@ export default function DeviceFace({ device, isOn }: { device: DeviceInstance; i
 
       {spec.needsVerification && !isOn && (
         <text x={x + 34} y={y + BOX_HEIGHT - 10} className="fill-amber-600 text-[10px] font-bold">
-          ⚠ 시험장 기구의 핀 번호를 확인하세요
+          ⚠ 핀 번호 확인 필요
         </text>
       )}
       {isOn && (
