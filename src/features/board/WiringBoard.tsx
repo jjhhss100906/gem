@@ -10,9 +10,10 @@ import {
   getBoardSize,
   getDeviceOrigin,
   getTerminalPoints,
-  getWireBend,
-  getWirePath,
+  routeWire,
+  getTerminalAnchors,
   TERMINAL_RADIUS,
+  toRoundedPath,
 } from "./geometry.ts";
 import type { BoardSimulation } from "../../domain/boardSimulate.ts";
 import { lampColor } from "../ladder/LadderSymbol";
@@ -66,6 +67,7 @@ export default function WiringBoard({
 }: WiringBoardProps) {
   const { width, height } = getBoardSize(problem);
   const points = getTerminalPoints(problem);
+  const anchors = getTerminalAnchors(problem);
 
   const terminalFill = (terminal: TerminalRef): string => {
     if (terminal === pending) return "#2563eb";
@@ -149,10 +151,10 @@ export default function WiringBoard({
       })}
 
       {wires.map((wire, index) => {
-        const from = points.get(wire[0]);
-        const to = points.get(wire[1]);
+        const from = anchors.get(wire[0]);
+        const to = anchors.get(wire[1]);
         if (!from || !to) return null;
-        const path = getWirePath(from, to, getWireBend(from, to, index));
+        const path = toRoundedPath(routeWire(from, to, index));
         const label = `${describeTerminal(problem, wire[0])} - ${describeTerminal(problem, wire[1])} 전선 삭제`;
         return (
           <g key={wireKey(wire)}>
