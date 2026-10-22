@@ -114,14 +114,14 @@ export default function PracticeView({ problem }: { problem: Problem }) {
               complete(problem.id, PRACTICE_XP);
             }
           }}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+          className="rounded-xl border-b-4 border-blue-700 bg-blue-500 px-4 py-2 text-sm font-bold text-white hover:bg-blue-600 transition active:translate-y-0.5 active:border-b-2"
         >
           채점하기
         </button>
         <button
           type="button"
           onClick={() => setHintWires(wiring.wires)}
-          className="rounded-lg border border-purple-300 bg-purple-50 px-4 py-2 text-sm font-semibold text-purple-800 hover:bg-purple-100"
+          className="rounded-xl border-2 border-b-4 border-purple-300 bg-purple-50 px-4 py-2 text-sm font-bold text-purple-800 hover:bg-purple-100 transition active:translate-y-0.5 active:border-b-2"
         >
           힌트 보기
         </button>
@@ -129,7 +129,7 @@ export default function PracticeView({ problem }: { problem: Problem }) {
           type="button"
           onClick={wiring.undo}
           disabled={wiring.wires.length === 0}
-          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50 disabled:opacity-50"
+          className="rounded-xl border-2 border-b-4 border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition active:translate-y-0.5 active:border-b-2"
         >
           되돌리기
         </button>
@@ -137,7 +137,7 @@ export default function PracticeView({ problem }: { problem: Problem }) {
           type="button"
           onClick={handleReset}
           disabled={wiring.wires.length === 0}
-          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50 disabled:opacity-50"
+          className="rounded-xl border-2 border-b-4 border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition active:translate-y-0.5 active:border-b-2"
         >
           전체 지우기
         </button>
