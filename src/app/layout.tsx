@@ -1,18 +1,23 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Jua, Noto_Sans_KR } from "next/font/google";
 import { Suspense } from "react";
 import BottomNav from "@/features/shell/BottomNav";
 import TopBar from "@/features/shell/TopBar";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// 본문은 읽기 편한 Noto Sans KR, 제목은 둥글고 친근한 Jua.
+// 한글 글꼴은 크기가 커서 미리 받지 않고, 필요한 글자 조각만 그때그때 받는다.
+const bodyFont = Noto_Sans_KR({
+  variable: "--font-body",
   subsets: ["latin"],
+  preload: false,
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const displayFont = Jua({
+  variable: "--font-jua",
+  weight: "400",
   subsets: ["latin"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -24,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="ko"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${bodyFont.variable} ${displayFont.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-slate-100 text-slate-900">
         <TopBar />
