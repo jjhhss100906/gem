@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { gradeWiring } from "../../domain/grading.ts";
-import { getNextHint, type Hint } from "../../domain/hint.ts";
+import { getNextHint, getWiringProgress, type Hint } from "../../domain/hint.ts";
 import { describeTerminal, describeTerminalDetail } from "../../domain/labels.ts";
 import type { Problem, TerminalRef, Wire } from "../../domain/types.ts";
 import PoweredBoard from "./PoweredBoard";
@@ -36,14 +36,20 @@ export default function PracticeView({ problem }: { problem: Problem }) {
   // 채점한 시점의 결선. 결선이 바뀌면 이전 결과는 숨긴다.
   const [gradedWires, setGradedWires] = useState<readonly Wire[] | null>(null);
   const isGraded = gradedWires !== null && gradedWires === wiring.wires;
+  // 따라 하기: 다음에 이을 단자를 처음부터 계속 알려 준다. 입문 · 기본 문제는 켜고 시작한다.
+  const [guided, setGuided] = useState(problem.level <= 2);
   // 힌트를 요청한 시점의 결선. 결선이 바뀌면 힌트를 숨긴다.
   const [hintWires, setHintWires] = useState<readonly Wire[] | null>(null);
   const hint = useMemo(
     () =>
-      hintWires !== null && hintWires === wiring.wires
+      guided || (hintWires !== null && hintWires === wiring.wires)
         ? getNextHint(problem, wiring.wires)
         : null,
-    [hintWires, problem, wiring.wires],
+    [guided, hintWires, problem, wiring.wires],
+  );
+  const wiringProgress = useMemo(
+    () => getWiringProgress(problem, wiring.wires),
+    [problem, wiring.wires],
   );
 
   const { cancelPending } = wiring;
@@ -128,11 +134,25 @@ export default function PracticeView({ problem }: { problem: Problem }) {
         </button>
         <button
           type="button"
-          onClick={() => setHintWires(wiring.wires)}
-          className="rounded-xl border-2 border-b-4 border-purple-300 bg-purple-50 px-4 py-2 text-sm font-bold text-purple-800 hover:bg-purple-100 transition active:translate-y-0.5 active:border-b-2"
+          onClick={() => setGuided((on) => !on)}
+          aria-pressed={guided}
+          className={`rounded-xl border-2 border-b-4 px-4 py-2 text-sm font-bold transition active:translate-y-0.5 active:border-b-2 ${
+            guided
+              ? "border-purple-700 bg-purple-500 text-white"
+              : "border-purple-300 bg-white text-purple-700 hover:bg-purple-50"
+          }`}
         >
-          힌트 보기
+          🧭 따라 하기 {guided ? "켜짐" : "꺼짐"}
         </button>
+        {!guided && (
+          <button
+            type="button"
+            onClick={() => setHintWires(wiring.wires)}
+            className="rounded-xl border-2 border-b-4 border-purple-300 bg-purple-50 px-4 py-2 text-sm font-bold text-purple-800 hover:bg-purple-100 transition active:translate-y-0.5 active:border-b-2"
+          >
+            힌트 보기
+          </button>
+        )}
         <button
           type="button"
           onClick={wiring.undo}
@@ -160,10 +180,28 @@ export default function PracticeView({ problem }: { problem: Problem }) {
           : "단자 두 개를 차례로 클릭하면 전선이 이어져요. 전선을 클릭하면 지워져요."}
       </p>
 
-      {hint && (
-        <p className="rounded-lg bg-purple-50 px-4 py-3 text-sm text-purple-900" role="status">
-          {describeHint(problem, hint)}
-        </p>
+      {guided && hint ? (
+        <div className="space-y-2 rounded-2xl border-2 border-purple-200 bg-purple-50 p-4" role="status">
+          <div className="flex items-center justify-between text-sm font-bold text-purple-800">
+            <span>🧭 따라 하기</span>
+            <span>
+              전선 {wiringProgress.done} / {wiringProgress.total}
+            </span>
+          </div>
+          <div className="h-2.5 overflow-hidden rounded-full bg-purple-100">
+            <div
+              className="h-full rounded-full bg-purple-500 transition-all"
+              style={{ width: `${(wiringProgress.done / wiringProgress.total) * 100}%` }}
+            />
+          </div>
+          <p className="text-[15px] font-medium text-purple-950">{describeHint(problem, hint)}</p>
+        </div>
+      ) : (
+        hint && (
+          <p className="rounded-lg bg-purple-50 px-4 py-3 text-sm text-purple-900" role="status">
+            {describeHint(problem, hint)}
+          </p>
+        )
       )}
 
       <WiringBoard
