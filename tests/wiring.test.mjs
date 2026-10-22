@@ -40,3 +40,14 @@ for (const problem of PROBLEMS) {
     }
   });
 }
+
+test("reflows devices into fewer columns for narrow screens", async () => {
+  const { reflowDevices } = await import("../src/features/board/geometry.ts");
+  for (const problem of PROBLEMS) {
+    const narrow = reflowDevices(problem, 2);
+    assert.ok(narrow.devices.every(({ position }) => position.col < 2));
+    assert.equal(narrow.devices.length, problem.devices.length);
+    const cells = new Set(narrow.devices.map(({ position }) => `${position.col},${position.row}`));
+    assert.equal(cells.size, narrow.devices.length);
+  }
+});
