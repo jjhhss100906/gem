@@ -65,6 +65,10 @@ const SCENARIOS = [
   [{ pressed: ["PB1"] }, {}, { pressed: ["PB0"] }],
   [{ pressed: ["PB1"] }, { tripped: ["EOCR"] }],
   [{ pressed: ["PB1"] }, {}, { timersDone: ["T"] }],
+  [{ pressed: ["PB2"] }],
+  [{ pressed: ["PB1"] }, {}, { pressed: ["PB2"] }, {}],
+  [{ pressed: ["PB1"] }, {}, { pressed: ["PB2"] }, {}, { pressed: ["PB0"] }],
+  [{ pressed: ["PB1", "PB2"] }],
 ];
 
 for (const problem of PROBLEMS) {
