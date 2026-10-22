@@ -13,6 +13,8 @@ import {
   getWirePath,
   TERMINAL_RADIUS,
 } from "./geometry.ts";
+import type { BoardSimulation } from "../../domain/boardSimulate.ts";
+import { lampColor } from "../ladder/LadderSymbol";
 import { wireKey } from "./wiring.ts";
 
 const WIRE_COLORS = [
@@ -40,6 +42,8 @@ interface WiringBoardProps {
   highlights: TerminalHighlights;
   onTerminalClick: (terminal: TerminalRef) => void;
   onWireClick: (wire: Wire) => void;
+  // 전원을 넣고 시험하는 중이면 시뮬레이션 결과
+  power?: BoardSimulation | null;
 }
 
 const onActivate =
@@ -57,6 +61,7 @@ export default function WiringBoard({
   highlights,
   onTerminalClick,
   onWireClick,
+  power = null,
 }: WiringBoardProps) {
   const { width, height } = getBoardSize(problem);
   const points = getTerminalPoints(problem);
@@ -89,6 +94,8 @@ export default function WiringBoard({
       {problem.devices.map((device) => {
         const spec = DEVICE_SPECS[device.kind];
         const origin = getDeviceOrigin(device);
+        const isOn = power?.energized.has(device.id) ?? false;
+        const isLamp = device.kind === "LAMP";
         return (
           <g key={device.id}>
             <rect
@@ -97,9 +104,21 @@ export default function WiringBoard({
               width={BOX_WIDTH}
               height={BOX_HEIGHT}
               rx={12}
-              className="fill-white stroke-slate-300"
-              strokeWidth={1.5}
+              fill={isOn && isLamp ? lampColor(device.label) : "#ffffff"}
+              fillOpacity={isOn && isLamp ? 0.35 : 1}
+              stroke={isOn ? (isLamp ? lampColor(device.label) : "#3b82f6") : "#cbd5e1"}
+              strokeWidth={isOn ? 4 : 1.5}
             />
+            {isOn && (
+              <text
+                x={origin.x + BOX_WIDTH - 14}
+                y={origin.y + BOX_HEIGHT - 14}
+                textAnchor="end"
+                className={`text-[12px] font-bold ${isLamp ? "fill-slate-900" : "fill-blue-600"}`}
+              >
+                {isLamp ? "💡 켜짐" : "⚙️ 동작 중"}
+              </text>
+            )}
             <text
               x={origin.x + 14}
               y={origin.y + 26}
@@ -144,6 +163,18 @@ export default function WiringBoard({
               strokeLinecap="round"
               pointerEvents="none"
             />
+            {power?.flowing[index] && (
+              <path
+                d={path}
+                fill="none"
+                stroke="#facc15"
+                strokeWidth={3}
+                strokeDasharray="6 14"
+                strokeLinecap="round"
+                className="wire-flow"
+                pointerEvents="none"
+              />
+            )}
             <path
               d={path}
               fill="none"
