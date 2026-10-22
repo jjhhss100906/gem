@@ -81,8 +81,8 @@ export default function WiringBoard({
     <svg
       viewBox={`0 0 ${width} ${height}`}
       className="h-auto w-full select-none rounded-xl border border-slate-200 bg-slate-50"
-      // 기구가 적은 문제에서 상자가 지나치게 커지지 않도록 원래 크기까지만 늘린다.
-      style={{ maxWidth: width }}
+      // 기구가 적은 문제에서 상자가 지나치게 커지지 않도록 원래 크기의 1.25배까지만 늘린다.
+      style={{ maxWidth: width * 1.25 }}
       role="application"
       aria-label={`${problem.title} 제어판`}
     >
