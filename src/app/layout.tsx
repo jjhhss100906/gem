@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ko"
       className={`${bodyFont.variable} ${displayFont.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-slate-100 text-slate-900">
+      <body className="flex min-h-full flex-col bg-background text-slate-900">
         <TopBar />
         {/* 아래 탭 메뉴에 가리지 않도록 여백을 둔다. */}
         <div className="flex-1 pb-24">{children}</div>
