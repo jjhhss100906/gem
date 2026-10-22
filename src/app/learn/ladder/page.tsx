@@ -125,7 +125,7 @@ export default function LadderLessonPage() {
       </section>
 
       <Link
-        href="/"
+        href="/practice"
         className="block rounded-xl bg-blue-600 px-5 py-4 text-center font-semibold text-white hover:bg-blue-700"
       >
         이제 문제 풀러 가기 →
