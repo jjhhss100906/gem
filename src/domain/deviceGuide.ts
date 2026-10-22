@@ -2,6 +2,8 @@ import type { DeviceKind } from "./types.ts";
 
 // 필기 이론 없이 실기부터 시작하는 사람을 위한 기구 쉬운 설명
 export interface DeviceGuide {
+  // 제어판에 적는 아주 짧은 설명
+  shortName: string;
   // 한 줄 요약
   summary: string;
   // 조금 더 자세한 설명 (문단 단위)
@@ -14,6 +16,7 @@ export interface DeviceGuide {
 
 export const DEVICE_GUIDES: Record<DeviceKind, DeviceGuide> = {
   POWER: {
+    shortName: "전원 (R · T)",
     summary: "제어 회로에 전기를 넣어 주는 곳이에요.",
     details: [
       "회로도의 왼쪽 세로선이 R, 오른쪽 세로선이 T예요.",
@@ -25,6 +28,7 @@ export const DEVICE_GUIDES: Record<DeviceKind, DeviceGuide> = {
     ],
   },
   EOCR: {
+    shortName: "과전류 보호 장치",
     summary: "전류가 너무 많이 흐르면 회로를 끊어 주는 보호 장치예요.",
     details: [
       "평소에는 95-96이 붙어 있어서 전기가 그냥 지나가요.",
@@ -38,6 +42,7 @@ export const DEVICE_GUIDES: Record<DeviceKind, DeviceGuide> = {
     tip: "95-96은 '평소 ON', 97-98은 '트립되면 ON'으로 외우세요.",
   },
   MC: {
+    shortName: "전자접촉기",
     summary: "전자석으로 움직이는 큰 스위치예요. 코일에 전기가 들어가면 접점이 모두 바뀌어요.",
     details: [
       "A1-A2는 코일이에요. 여기에 전기가 들어가면 MC가 '동작'해요.",
@@ -53,6 +58,7 @@ export const DEVICE_GUIDES: Record<DeviceKind, DeviceGuide> = {
     tip: "번호 끝자리가 3-4면 a접점, 1-2면 b접점이에요.",
   },
   RELAY: {
+    shortName: "릴레이",
     summary: "MC를 작게 만든 것 같은 스위치예요. 코일에 전기가 들어가면 접점이 바뀌어요.",
     details: [
       "2-7이 코일이에요.",
@@ -69,6 +75,7 @@ export const DEVICE_GUIDES: Record<DeviceKind, DeviceGuide> = {
     tip: "제품마다 핀 번호가 다를 수 있으니 시험지의 기구 내부 결선도를 꼭 확인하세요.",
   },
   TIMER: {
+    shortName: "타이머",
     summary: "전기가 들어간 뒤 정해 둔 시간이 지나야 접점이 바뀌는 스위치예요.",
     details: [
       "2-7에 전기가 들어가면 시간을 세기 시작해요.",
@@ -84,6 +91,7 @@ export const DEVICE_GUIDES: Record<DeviceKind, DeviceGuide> = {
     tip: "제품마다 핀 번호가 다를 수 있으니 시험지의 기구 내부 결선도를 꼭 확인하세요.",
   },
   PB_NO: {
+    shortName: "누르면 연결되는 버튼",
     summary: "누르고 있는 동안만 전기가 통하는 버튼이에요. 주로 '기동' 버튼이에요.",
     details: [
       "평소에는 1-2가 떨어져 있어요(a접점).",
@@ -92,6 +100,7 @@ export const DEVICE_GUIDES: Record<DeviceKind, DeviceGuide> = {
     terminalGroups: [{ pins: "1 - 2", role: "a접점 (누르면 붙음)" }],
   },
   PB_NC: {
+    shortName: "누르면 끊기는 버튼",
     summary: "누르고 있는 동안만 전기가 끊기는 버튼이에요. 주로 '정지' 버튼이에요.",
     details: [
       "평소에는 1-2가 붙어 있어요(b접점).",
@@ -100,6 +109,7 @@ export const DEVICE_GUIDES: Record<DeviceKind, DeviceGuide> = {
     terminalGroups: [{ pins: "1 - 2", role: "b접점 (누르면 떨어짐)" }],
   },
   LAMP: {
+    shortName: "표시등",
     summary: "전기가 들어가면 켜지는 표시등이에요.",
     details: [
       "X1-X2 양쪽에 전기가 이어지면 불이 켜져요.",
