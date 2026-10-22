@@ -7,7 +7,8 @@ const STROKE = "#334155";
 
 const describeElement = (element: LadderElement): string => {
   if (element.type === "contact") {
-    return `${element.label} ${element.normally === "NO" ? "a접점" : "b접점"}`;
+    const kind = element.normally === "NO" ? "a접점" : "b접점";
+    return `${element.label} ${element.timed ? `한시 ${kind}` : kind}`;
   }
   return `${element.label} ${element.type === "coil" ? "코일" : "표시등"}`;
 };
@@ -32,6 +33,13 @@ function ElementSymbol({ element, x, y }: PlacedElement) {
         <line x1={x + gap} y1={y - 12} x2={x + gap} y2={y + 12} />
         {element.normally === "NC" && (
           <line x1={x - gap - 6} y1={y + 12} x2={x + gap + 6} y2={y - 12} />
+        )}
+        {element.timed && (
+          // 한시 접점: 접점 아래 반원 표시
+          <>
+            <line x1={x} y1={y + 12} x2={x} y2={y + 18} />
+            <path d={`M ${x - 8} ${y + 24} A 8 8 0 0 1 ${x + 8} ${y + 24}`} />
+          </>
         )}
       </>
     );
