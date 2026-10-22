@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
+import { Suspense } from "react";
+import BottomNav from "@/features/shell/BottomNav";
+import TopBar from "@/features/shell/TopBar";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -25,20 +27,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-slate-100 text-slate-900">
-        <header className="border-b border-slate-200 bg-white">
-          <nav className="mx-auto flex w-full max-w-6xl items-center gap-4 px-4 py-3 text-sm">
-            <Link href="/" className="font-bold text-slate-900">
-              ⚡ 결선 연습
-            </Link>
-            <Link href="/learn/devices" className="text-slate-600 hover:text-blue-700">
-              기구 알아보기
-            </Link>
-            <Link href="/learn/ladder" className="text-slate-600 hover:text-blue-700">
-              회로도 읽는 법
-            </Link>
-          </nav>
-        </header>
-        {children}
+        <TopBar />
+        {/* 아래 탭 메뉴에 가리지 않도록 여백을 둔다. */}
+        <div className="flex-1 pb-24">{children}</div>
+        {/* 동적 경로에서 usePathname이 미리 렌더링을 막지 않도록 Suspense로 감싼다. */}
+        <Suspense fallback={null}>
+          <BottomNav />
+        </Suspense>
       </body>
     </html>
   );
