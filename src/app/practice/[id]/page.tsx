@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findProblem, PROBLEMS } from "@/domain/problems/index.ts";
 import PracticeView from "@/features/board/PracticeView";
+import LadderDiagram from "@/features/ladder/LadderDiagram";
 
 export function generateStaticParams() {
   return PROBLEMS.map((problem) => ({ id: problem.id }));
@@ -24,7 +25,17 @@ export default async function PracticePage({
         <p className="mt-1 text-slate-600">{problem.description}</p>
       </div>
 
-      <PracticeView problem={problem} />
+      <section className="space-y-2">
+        <h2 className="text-lg font-semibold">회로도</h2>
+        <div className="max-w-3xl">
+          <LadderDiagram problem={problem} />
+        </div>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-lg font-semibold">제어판 결선</h2>
+        <PracticeView problem={problem} />
+      </section>
     </main>
   );
 }
