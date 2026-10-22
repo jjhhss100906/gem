@@ -17,6 +17,9 @@ export default async function PracticePage({
   const problem = findProblem(id);
   if (!problem) notFound();
   const kinds = [...new Set(problem.devices.map(({ kind }) => kind))];
+  const index = PROBLEMS.indexOf(problem);
+  const previous = PROBLEMS[index - 1];
+  const next = PROBLEMS[index + 1];
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
@@ -71,6 +74,24 @@ export default async function PracticePage({
         </details>
         <PracticeView problem={problem} />
       </section>
+
+      <nav className="flex justify-between gap-4 border-t border-slate-200 pt-6 text-sm">
+        {previous ? (
+          <Link href={`/practice/${previous.id}`} className="text-blue-600 hover:underline">
+            ← 이전 문제: {previous.title}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <Link
+            href={`/practice/${next.id}`}
+            className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+          >
+            다음 문제: {next.title} →
+          </Link>
+        )}
+      </nav>
     </main>
   );
 }
