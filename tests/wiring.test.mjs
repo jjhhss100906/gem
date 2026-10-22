@@ -6,7 +6,7 @@ import {
   removeWire,
 } from "../src/features/board/wiring.ts";
 import { getBoardSize, getTerminalPoints } from "../src/features/board/geometry.ts";
-import { selfHoldingProblem as problem } from "../src/domain/problems/selfHolding.ts";
+import { PROBLEMS } from "../src/domain/problems/index.ts";
 
 test("adds a wire once regardless of direction", () => {
   const once = addWire([], "MC.A1", "PB1.2");
@@ -28,13 +28,15 @@ test("restores only well-formed stored wires", () => {
   );
 });
 
-test("places every terminal inside the board without overlap", () => {
-  const { width, height } = getBoardSize(problem);
-  const points = [...getTerminalPoints(problem).values()];
-  const keys = new Set(points.map(({ x, y }) => `${x},${y}`));
+for (const problem of PROBLEMS) {
+  test(`places every terminal of "${problem.id}" inside the board without overlap`, () => {
+    const { width, height } = getBoardSize(problem);
+    const points = [...getTerminalPoints(problem).values()];
+    const keys = new Set(points.map(({ x, y }) => `${x},${y}`));
 
-  assert.equal(keys.size, points.length);
-  for (const { x, y } of points) {
-    assert.ok(x > 0 && x < width && y > 0 && y < height);
-  }
-});
+    assert.equal(keys.size, points.length);
+    for (const { x, y } of points) {
+      assert.ok(x > 0 && x < width && y > 0 && y < height);
+    }
+  });
+}
