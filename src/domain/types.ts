@@ -40,7 +40,14 @@ export type Wire = readonly [TerminalRef, TerminalRef];
 
 // 회로도 한 줄(가로선)을 구성하는 요소
 export type LadderElement =
-  | { type: "contact"; ref: string; normally: "NO" | "NC"; label: string }
+  | {
+      type: "contact";
+      ref: string;
+      normally: "NO" | "NC";
+      label: string;
+      // 타이머 한시 접점이면 true
+      timed?: boolean;
+    }
   | { type: "coil"; ref: string; label: string }
   | { type: "lamp"; ref: string; label: string };
 
