@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { gradeWiring } from "../../domain/grading.ts";
 import { getNextHint, getWiringProgress, type Hint } from "../../domain/hint.ts";
-import { describeTerminal, describeTerminalDetail } from "../../domain/labels.ts";
+import { describeTerminal } from "../../domain/labels.ts";
 import type { Problem, TerminalRef, Wire } from "../../domain/types.ts";
 import PoweredBoard from "./PoweredBoard";
 import ResultPanel from "./ResultPanel";
@@ -227,7 +227,7 @@ const hintTerminals = (hint: Hint | null): TerminalRef[] => {
 function describeHint(problem: Problem, hint: Hint): string {
   switch (hint.type) {
     case "connect":
-      return `💡 보라색으로 표시된 두 단자를 이어 보세요: [${describeTerminalDetail(problem, hint.from)}] ↔ [${describeTerminalDetail(problem, hint.to)}]`;
+      return `👉 보라색 단자 두 개를 차례로 눌러요: [${describeTerminal(problem, hint.from)}] → [${describeTerminal(problem, hint.to)}]`;
     case "remove":
       return `💡 ${describeTerminal(problem, hint.wire[0])} - ${describeTerminal(problem, hint.wire[1])} 전선은 잘못 이어졌어요. 그 전선을 클릭해서 지워 보세요.`;
     case "done":
