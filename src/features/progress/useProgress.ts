@@ -11,6 +11,12 @@ import {
   type Progress,
 } from "../../domain/progress.ts";
 import { checkIn as checkInOn, type AttendanceReward } from "../../domain/attendance.ts";
+import {
+  clearQuizMistake,
+  recordExamPass,
+  recordPracticeResult,
+  recordQuizMistake,
+} from "../../domain/mistakes.ts";
 import { buyItem, equipItem, findShopItem } from "../../domain/shop.ts";
 
 // 진행 상황은 이 브라우저의 localStorage에 저장한다.
@@ -87,9 +93,33 @@ export function useProgress() {
     return result.reward;
   }, []);
 
+  // 오답 노트: 퀴즈를 틀리면 기록하고, 복습에서 맞히면(clear) 지운다.
+  const markQuiz = useCallback(
+    (key: string, isCorrect: boolean, clear: boolean) => {
+      if (!isCorrect) update((latest) => recordQuizMistake(latest, key, toDateKey(new Date())));
+      else if (clear) update((latest) => clearQuizMistake(latest, key));
+    },
+    [update],
+  );
+
+  const markPractice = useCallback(
+    (problemId: string, isCorrect: boolean) =>
+      update((latest) => recordPracticeResult(latest, problemId, isCorrect, toDateKey(new Date()))),
+    [update],
+  );
+
+  const markExamPass = useCallback(
+    (problemId: string, seconds: number) =>
+      update((latest) => recordExamPass(latest, problemId, seconds)),
+    [update],
+  );
+
   return {
     progress,
     checkIn,
+    markQuiz,
+    markPractice,
+    markExamPass,
     streak,
     balance: balanceOf(progress),
     buy,
