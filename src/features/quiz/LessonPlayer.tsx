@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { checkAnswer } from "../../domain/course/check.ts";
+import { shuffleChoices } from "../../domain/course/shuffle.ts";
 import { LESSON_XP } from "../../domain/course/index.ts";
 import {
   advance,
@@ -151,7 +152,7 @@ function QuestionBody({
         />
       )}
       <ChoiceList
-        choices={question.choices}
+        choices={shuffleChoices(question.choices, question.prompt)}
         selected={response[0] ?? null}
         revealAnswer={revealed ? question.answer : null}
         onSelect={(id) => onChange([id])}
