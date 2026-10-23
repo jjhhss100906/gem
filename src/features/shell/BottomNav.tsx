@@ -12,6 +12,12 @@ const TABS = [
     match: (path: string) => path.startsWith("/practice"),
   },
   {
+    href: "/shop",
+    icon: "🛍️",
+    label: "상점",
+    match: (path: string) => path.startsWith("/shop"),
+  },
+  {
     href: "/learn",
     icon: "📖",
     label: "설명서",
@@ -29,7 +35,7 @@ export default function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]"
       aria-label="주요 메뉴"
     >
-      <ul className="mx-auto grid max-w-md grid-cols-3">
+      <ul className="mx-auto grid max-w-md grid-cols-4">
         {TABS.map(({ href, icon, label, match }) => {
           const active = match(pathname);
           return (
