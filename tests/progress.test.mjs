@@ -61,6 +61,8 @@ test("restores only well-formed progress", () => {
       shop: { spent: 0, owned: [], equipped: { hat: null, wire: null } },
       attendance: { lastDate: null, count: 0, best: 0, total: 0 },
       reviews: { date: null, ids: [] },
+      mistakes: { quiz: {}, practice: {} },
+      exams: {},
     },
   );
 });

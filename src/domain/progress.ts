@@ -28,6 +28,18 @@ export interface Progress {
   };
   // 오늘 이미 복습해서 ⚡를 받은 레슨 · 문제 (날짜가 바뀌면 비운다)
   reviews: { date: string | null; ids: string[] };
+  // 오답 노트: 틀린 퀴즈 문제("레슨ID#번호")와 틀린 결선 문제
+  mistakes: {
+    quiz: Record<string, MistakeRecord>;
+    practice: Record<string, MistakeRecord>;
+  };
+  // 실전 모드 기록 (결선 문제 ID별)
+  exams: Record<string, { bestSeconds: number; passes: number }>;
+}
+
+export interface MistakeRecord {
+  count: number;
+  lastDate: string;
 }
 
 export const EMPTY_PROGRESS: Progress = {
@@ -37,6 +49,8 @@ export const EMPTY_PROGRESS: Progress = {
   shop: { spent: 0, owned: [], equipped: { hat: null, wire: null } },
   attendance: { lastDate: null, count: 0, best: 0, total: 0 },
   reviews: { date: null, ids: [] },
+  mistakes: { quiz: {}, practice: {} },
+  exams: {},
 };
 
 // 복습으로 받는 ⚡. 같은 칸은 하루 한 번만 받아서 쉬운 레슨만 반복해 ⚡를 쌓을 수 없다.
@@ -125,6 +139,31 @@ const stringsOf = (value: unknown): string[] =>
 const stringOrNull = (value: unknown): string | null =>
   typeof value === "string" ? value : null;
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const mistakesOf = (value: unknown): Record<string, MistakeRecord> => {
+  if (!isRecord(value)) return {};
+  const result: Record<string, MistakeRecord> = {};
+  for (const [key, item] of Object.entries(value)) {
+    if (isRecord(item) && typeof item.lastDate === "string") {
+      result[key] = { count: numberOr(item.count, 1), lastDate: item.lastDate };
+    }
+  }
+  return result;
+};
+
+const examsOf = (value: unknown): Progress["exams"] => {
+  if (!isRecord(value)) return {};
+  const result: Progress["exams"] = {};
+  for (const [key, item] of Object.entries(value)) {
+    if (isRecord(item) && typeof item.bestSeconds === "number") {
+      result[key] = { bestSeconds: item.bestSeconds, passes: numberOr(item.passes, 1) };
+    }
+  }
+  return result;
+};
+
 // 예전 버전에서 저장한 기록(상점 정보 없음)도 그대로 읽는다.
 export function parseProgress(raw: string | null): Progress {
   if (!raw) return EMPTY_PROGRESS;
@@ -158,6 +197,11 @@ export function parseProgress(raw: string | null): Progress {
         date: stringOrNull(value?.reviews?.date),
         ids: stringsOf(value?.reviews?.ids),
       },
+      mistakes: {
+        quiz: mistakesOf(value?.mistakes?.quiz),
+        practice: mistakesOf(value?.mistakes?.practice),
+      },
+      exams: examsOf(value?.exams),
     };
   } catch {
     return EMPTY_PROGRESS;
