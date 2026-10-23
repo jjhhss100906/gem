@@ -28,6 +28,11 @@ const UNIT_COLORS: Record<Unit["color"], { banner: string; node: string; ring: s
     node: "bg-purple-500 border-purple-700",
     ring: "ring-purple-200",
   },
+  rose: {
+    banner: "bg-gradient-to-br from-pink-400 to-rose-600 border-rose-700",
+    node: "bg-rose-500 border-rose-700",
+    ring: "ring-rose-200",
+  },
   amber: {
     banner: "bg-gradient-to-br from-yellow-300 to-amber-500 border-amber-600",
     node: "bg-amber-400 border-amber-600",
