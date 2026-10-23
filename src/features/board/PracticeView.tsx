@@ -22,7 +22,7 @@ const EMPTY_HIGHLIGHTS: TerminalHighlights = {
 
 export default function PracticeView({ problem }: { problem: Problem }) {
   const wiring = useWiring(problem.id);
-  const { complete, isCompleted } = useProgress();
+  const { complete, isCompleted, markPractice } = useProgress();
   // 전원을 넣고 시험하는 중인지. 켜져 있는 동안에는 전선을 고칠 수 없다.
   const [powerOn, setPowerOn] = useState(false);
   // 휴대폰에서는 기구를 2열로 다시 놓아 단자를 누르기 쉽게 한다.
@@ -121,10 +121,11 @@ export default function PracticeView({ problem }: { problem: Problem }) {
           type="button"
           onClick={() => {
             setGradedWires(wiring.wires);
+            const isCorrect = gradeWiring(problem, wiring.wires).isCorrect;
+            // 틀리면 오답 노트에 남기고, 맞히면 지운다.
+            markPractice(problem.id, isCorrect);
             // 같은 정답을 여러 번 채점해 XP를 쌓지 않도록 처음 맞혔을 때만 준다.
-            if (!isCompleted(problem.id) && gradeWiring(problem, wiring.wires).isCorrect) {
-              complete(problem.id, PRACTICE_XP);
-            }
+            if (!isCompleted(problem.id) && isCorrect) complete(problem.id, PRACTICE_XP);
           }}
           className="rounded-xl border-b-4 border-blue-700 bg-blue-500 px-4 py-2 text-sm font-bold text-white hover:bg-blue-600 transition active:translate-y-0.5 active:border-b-2"
         >
