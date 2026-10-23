@@ -13,6 +13,12 @@ const GUIDES = [
     text: "MC, EOCR, 타이머, 버튼, 램프의 역할과 단자 번호를 한눈에 봐요.",
   },
   {
+    href: "/review",
+    icon: "📝",
+    title: "오답 노트",
+    text: "틀린 퀴즈와 결선 문제를 모아서 다시 풀어요.",
+  },
+  {
     href: "/learn/ladder",
     icon: "📐",
     title: "회로도 읽는 법",
