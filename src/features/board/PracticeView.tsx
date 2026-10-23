@@ -6,6 +6,7 @@ import { gradeWiring } from "../../domain/grading.ts";
 import { getNextHint, getWiringProgress, type Hint } from "../../domain/hint.ts";
 import { describeTerminal } from "../../domain/labels.ts";
 import type { Problem, TerminalRef, Wire } from "../../domain/types.ts";
+import ExamPanel from "./ExamPanel";
 import PoweredBoard from "./PoweredBoard";
 import ResultPanel from "./ResultPanel";
 import { useProgress } from "../progress/useProgress";
@@ -81,6 +82,45 @@ export default function PracticeView({ problem }: { problem: Problem }) {
     if (window.confirm("모든 전선을 지울까요?")) wiring.reset();
   };
 
+  // 연습 모드(힌트 · 전원 시험 가능)와 실전 모드(시험처럼 시간 제한)
+  const [mode, setMode] = useState<"practice" | "exam">("practice");
+  const modeSwitch = (
+    <div className="inline-flex rounded-2xl border-2 border-slate-200 bg-slate-100 p-1" role="tablist">
+      {(
+        [
+          ["practice", "🛠 연습 모드"],
+          ["exam", "🎯 실전 모드"],
+        ] as const
+      ).map(([value, label]) => (
+        <button
+          key={value}
+          type="button"
+          role="tab"
+          aria-selected={mode === value}
+          onClick={() => {
+            setMode(value);
+            setPowerOn(false);
+            wiring.cancelPending();
+          }}
+          className={`rounded-xl px-4 py-2 text-sm font-extrabold transition ${
+            mode === value ? "bg-white text-slate-900 shadow" : "text-slate-500 hover:text-slate-700"
+          }`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (mode === "exam") {
+    return (
+      <div className="space-y-4">
+        {modeSwitch}
+        <ExamPanel problem={problem} boardProblem={boardProblem} />
+      </div>
+    );
+  }
+
   const powerButton = (
     <button
       type="button"
@@ -102,6 +142,7 @@ export default function PracticeView({ problem }: { problem: Problem }) {
   if (powerOn) {
     return (
       <div className="space-y-4">
+        {modeSwitch}
         <div className="flex flex-wrap items-center gap-2">
           {powerButton}
           <span className="text-sm text-slate-600">
@@ -115,6 +156,7 @@ export default function PracticeView({ problem }: { problem: Problem }) {
 
   return (
     <div className="space-y-4">
+      {modeSwitch}
       <div className="flex flex-wrap items-center gap-2">
         {powerButton}
         <button
