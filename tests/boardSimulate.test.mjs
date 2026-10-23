@@ -99,3 +99,56 @@ test("shows current only on the path that feeds a lit load, not on dead-end bran
   // MC 코일 쪽 길도 PB1이 떨어져 있으니 흐르지 않는다.
   assert.equal(flowing("PB1.2", "MC.14"), false);
 });
+
+test("selector, floatless switch, flicker relay and limit switch contacts", async () => {
+  const { a, coil, fa, fb, lamp, buzzer, sel, h, v, rails } = await import(
+    "../src/domain/schematic/draw.ts"
+  );
+  const { answerNetsOf } = await import("../src/domain/schematic/nets.ts");
+  // 자동(A): FLS 4-3 → RL / 수동(M): LS1 → GL / FR 8-6 → YL, 8-5 → BZ
+  const schematic = {
+    width: 10,
+    height: 8,
+    parts: [
+      sel("SS", ["C", "A"], "A", 1, 0),
+      sel("SS", ["C", "M"], "M", 3, 0),
+      coil("FLS", ["6", "5"], 0, 6),
+      a("FLS", ["4", "3"], 1, 2),
+      lamp("RL", ["X1", "X2"], 1, 6),
+      a("LS1", ["1", "2"], 3, 2),
+      lamp("GL", ["X1", "X2"], 3, 6),
+      coil("FR", ["2", "7"], 5, 6),
+      fa("FR", ["8", "6"], 7, 0),
+      lamp("YL", ["X1", "X2"], 7, 6),
+      fb("FR", ["8", "5"], 9, 0),
+      buzzer("BZ", ["1", "2"], 9, 6),
+    ],
+    wires: [...rails(10, 8), h(2, 0, 1), v(0, 2, 6), v(1, 4, 6), v(3, 4, 6), v(5, 0, 6), v(7, 2, 6), v(9, 2, 6)],
+  };
+  const problem = {
+    devices: [
+      { id: "POWER", kind: "POWER" },
+      { id: "SS", kind: "SS" },
+      { id: "FLS", kind: "FLS" },
+      { id: "LS1", kind: "LS" },
+      { id: "FR", kind: "FR" },
+      { id: "RL", kind: "LAMP" },
+      { id: "GL", kind: "LAMP" },
+      { id: "YL", kind: "LAMP" },
+      { id: "BZ", kind: "BZ" },
+    ],
+  };
+  const wires = chainWiring(answerNetsOf(schematic));
+  const run = (step) =>
+    [...simulateBoard(problem, wires, { ...inputs(step), ...step.extra }).energized].sort();
+
+  // 수동(M) 기본: LS1을 눌러야 GL. FR은 늘 켜져 있고 기본 박자에서는 BZ만.
+  assert.deepEqual(run({ pressed: ["LS1"] }), ["BZ", "FR", "GL"]);
+  // 자동(A) + FLS 감지 → RL
+  assert.deepEqual(
+    run({ extra: { selectors: { SS: "A" }, levels: new Set(["FLS"]) } }),
+    ["BZ", "FLS", "FR", "RL"],
+  );
+  // 플리커가 '붙은' 박자면 YL, 아니면 BZ
+  assert.deepEqual(run({ extra: { flickerOn: true } }), ["FR", "YL"]);
+});
