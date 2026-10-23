@@ -9,7 +9,7 @@ export default function TopBar() {
 
   return (
     <header className="sticky top-0 z-20 border-b-2 border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4">
+      <div className="mx-auto flex h-14 w-full max-w-[1400px] items-center justify-between px-4">
         <Link href="/" className="font-display flex items-center gap-1 text-xl text-slate-900">
           <MyMascot className="size-9" />
           찌릿 결선
