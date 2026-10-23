@@ -2,7 +2,7 @@
 
 import { PATH_ITEMS, getPathStatuses, pathItemId } from "../../domain/course/index.ts";
 import { useProgress } from "../progress/useProgress";
-import Mascot from "../shell/Mascot";
+import MyMascot from "../shell/MyMascot";
 
 // 홈 맨 위: 찌릿이 인사와 전체 진도
 export default function HomeHero() {
@@ -23,7 +23,7 @@ export default function HomeHero() {
   return (
     <section className="rounded-3xl border-2 border-slate-200 bg-white p-4">
       <div className="flex items-end gap-3">
-        <Mascot mood={done === total ? "cheer" : "happy"} className="size-20 shrink-0" />
+        <MyMascot mood={done === total ? "cheer" : "happy"} className="size-20 shrink-0" />
         <p className="relative mb-3 rounded-2xl rounded-bl-sm bg-amber-50 px-4 py-3 text-sm font-medium text-slate-800">
           {message}
         </p>
