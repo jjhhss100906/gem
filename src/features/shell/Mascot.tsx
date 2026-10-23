@@ -1,15 +1,26 @@
 // 앱 캐릭터 "찌릿이": 표정이 있는 번개 모양
 export type MascotMood = "happy" | "cheer" | "sad";
 
+// 상점 꾸미기마다 찌릿이 몸 위에 놓을 자리 (이모지 중심 좌표와 크기)
+const ACCESSORY_PLACES: Record<string, { x: number; y: number; size: number }> = {
+  "hat-glasses": { x: 50, y: 53, size: 26 },
+  "hat-ribbon": { x: 74, y: 16, size: 24 },
+};
+const DEFAULT_PLACE = { x: 60, y: 6, size: 32 };
+
 export default function Mascot({
   mood = "happy",
   className = "size-20",
+  accessory,
 }: {
   mood?: MascotMood;
   className?: string;
+  // 장착한 꾸미기 (상점 물건 ID와 이모지)
+  accessory?: { id: string; icon: string } | null;
 }) {
+  const place = accessory ? (ACCESSORY_PLACES[accessory.id] ?? DEFAULT_PLACE) : null;
   return (
-    <svg viewBox="0 0 100 100" className={className} role="img" aria-label="찌릿이">
+    <svg viewBox="-6 -22 112 124" className={className} role="img" aria-label="찌릿이">
       {/* 몸통: 둥근 번개 */}
       <path
         d="M60 6 L20 56 H46 L36 95 L80 40 H55 L68 6 Z"
@@ -46,6 +57,18 @@ export default function Mascot({
         <path d="M43 53 q7 9 14 0 Z" fill="#1e293b" />
       ) : (
         <path d="M44 54 q6 5 12 0" stroke="#1e293b" strokeWidth={3} fill="none" strokeLinecap="round" />
+      )}
+      {accessory && place && (
+        <text
+          x={place.x}
+          y={place.y}
+          fontSize={place.size}
+          textAnchor="middle"
+          dominantBaseline="central"
+          aria-hidden
+        >
+          {accessory.icon}
+        </text>
       )}
     </svg>
   );
