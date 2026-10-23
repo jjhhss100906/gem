@@ -16,7 +16,7 @@ import {
 import type { Lesson, Question } from "../../domain/course/types.ts";
 import LadderSimulator from "../ladder/LadderSimulator";
 import { useProgress } from "../progress/useProgress";
-import Mascot from "../shell/Mascot";
+import MyMascot from "../shell/MyMascot";
 import ChoiceList from "./ChoiceList";
 import PinPicker from "./PinPicker";
 import SymbolIcon from "./SymbolIcon";
@@ -187,7 +187,7 @@ function FeedbackBar({
       <div className="mx-auto w-full max-w-2xl space-y-3 px-4 py-5" aria-live="polite">
         {verdict !== null && (
           <div className={`flex items-start gap-3 ${verdict ? "text-green-800" : "text-red-800"}`}>
-            <Mascot mood={verdict ? "cheer" : "sad"} className="size-14 shrink-0" />
+            <MyMascot mood={verdict ? "cheer" : "sad"} className="size-14 shrink-0" />
             <div>
               <p className="font-display text-2xl">{verdict ? praise : "아쉬워요, 괜찮아요!"}</p>
               <p className="mt-1 text-sm">{question.explain}</p>
@@ -234,7 +234,7 @@ function FinishScreen({
 
   return (
     <div className="mx-auto flex min-h-full w-full max-w-md flex-col items-center justify-center gap-6 px-4 py-10 text-center">
-      <Mascot mood="cheer" className="size-36 animate-bounce" />
+      <MyMascot mood="cheer" className="size-36 animate-bounce" />
       <div>
         <h1 className="text-4xl text-amber-500">레슨 완료!</h1>
         <p className="mt-1 text-slate-600">{lesson.title}을(를) 끝냈어요.</p>
