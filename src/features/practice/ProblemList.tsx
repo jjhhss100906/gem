@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { formatSeconds } from "../../domain/exam.ts";
 import { LEVEL_LABELS } from "../../domain/labels.ts";
 import { PROBLEMS } from "../../domain/problems/index.ts";
 import type { ProblemLevel } from "../../domain/types.ts";
@@ -9,7 +10,7 @@ import { useProgress } from "../progress/useProgress";
 const LEVELS: ProblemLevel[] = [1, 2, 3];
 
 export default function ProblemList() {
-  const { isCompleted } = useProgress();
+  const { isCompleted, progress } = useProgress();
 
   return (
     <div className="space-y-6">
@@ -22,6 +23,7 @@ export default function ProblemList() {
             <ul className="mt-2 space-y-3">
               {problems.map((problem) => {
                 const done = isCompleted(problem.id);
+                const exam = progress.exams[problem.id];
                 return (
                   <li key={problem.id}>
                     <Link
@@ -37,7 +39,14 @@ export default function ProblemList() {
                         {done ? "✓" : PROBLEMS.indexOf(problem) + 1}
                       </span>
                       <span>
-                        <span className="block font-bold">{problem.title}</span>
+                        <span className="flex flex-wrap items-center gap-2 font-bold">
+                          {problem.title}
+                          {exam && (
+                            <span className="rounded-full bg-slate-900 px-2 py-0.5 text-xs text-amber-300">
+                              🎯 실전 {formatSeconds(exam.bestSeconds)}
+                            </span>
+                          )}
+                        </span>
                         <span className="mt-1 block text-sm text-slate-600">
                           {problem.description}
                         </span>
