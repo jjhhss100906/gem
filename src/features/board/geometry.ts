@@ -26,23 +26,26 @@ export const getDeviceOrigin = (device: DeviceInstance): Point => ({
   y: DUCT_HEIGHT + device.position.row * CELL_HEIGHT,
 });
 
-// 단자는 상자 안에 한 줄 최대 4개씩, 가운데 정렬로 배치한다.
+// 기구마다 한 줄에 놓는 단자 수 (12핀 소켓은 6개씩 두 줄)
+const perRowOf = (device: DeviceInstance): number =>
+  DEVICE_SPECS[device.kind].perRow ?? TERMINALS_PER_ROW;
+
+// 단자는 상자 안에 한 줄씩, 가운데 정렬로 배치한다. 한 줄에 많으면 간격을 좁힌다.
 export const getTerminalPoint = (
   device: DeviceInstance,
   terminalIndex: number,
   terminalCount: number,
 ): Point => {
   const origin = getDeviceOrigin(device);
-  const row = Math.floor(terminalIndex / TERMINALS_PER_ROW);
-  const column = terminalIndex % TERMINALS_PER_ROW;
-  const itemsInRow = Math.min(
-    TERMINALS_PER_ROW,
-    terminalCount - row * TERMINALS_PER_ROW,
-  );
-  const rowWidth = (itemsInRow - 1) * TERMINAL_GAP;
+  const perRow = perRowOf(device);
+  const gap = Math.min(TERMINAL_GAP, (BOX_WIDTH - 40) / Math.max(1, perRow - 1));
+  const row = Math.floor(terminalIndex / perRow);
+  const column = terminalIndex % perRow;
+  const itemsInRow = Math.min(perRow, terminalCount - row * perRow);
+  const rowWidth = (itemsInRow - 1) * gap;
 
   return {
-    x: origin.x + BOX_WIDTH / 2 - rowWidth / 2 + column * TERMINAL_GAP,
+    x: origin.x + BOX_WIDTH / 2 - rowWidth / 2 + column * gap,
     y: origin.y + TERMINAL_TOP + row * TERMINAL_GAP,
   };
 };
@@ -98,9 +101,10 @@ export const getTerminalAnchors = (problem: Problem): Map<TerminalRef, TerminalA
   const anchors = new Map<TerminalRef, TerminalAnchor>();
   for (const device of problem.devices) {
     const terminals = DEVICE_SPECS[device.kind].terminals;
-    const twoRows = terminals.length > TERMINALS_PER_ROW;
+    const perRow = perRowOf(device);
+    const twoRows = terminals.length > perRow;
     terminals.forEach((terminal, index) => {
-      const isTopRow = index < TERMINALS_PER_ROW;
+      const isTopRow = index < perRow;
       anchors.set(toTerminalRef(device.id, terminal.pin), {
         point: getTerminalPoint(device, index, terminals.length),
         duct: twoRows && isTopRow ? device.position.row - 1 : device.position.row,
