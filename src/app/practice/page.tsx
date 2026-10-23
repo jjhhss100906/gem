@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ProblemList from "@/features/practice/ProblemList";
+import ReviewShortcut from "@/features/review/ReviewShortcut";
 
 export const metadata: Metadata = {
   title: "결선 연습 · 전기기능사 실기 결선 연습",
@@ -14,6 +15,7 @@ export default function PracticeListPage() {
           회로도를 보고 제어판에 직접 전선을 이어 봐요. 맞히면 ✓ 표시와 XP를 받아요.
         </p>
       </div>
+      <ReviewShortcut />
       <ProblemList />
     </main>
   );
