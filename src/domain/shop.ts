@@ -11,6 +11,8 @@ export interface ShopItem {
   price: number;
   // 최고 연속 학습일이 이만큼 되어야 살 수 있다 (🔥 조건)
   requiresBestStreak?: number;
+  // 살 수 없고, 이만큼 연속 출석하면 보상으로 받는다
+  attendanceDays?: number;
 }
 
 // 연속 학습 지키기는 최대 이만큼만 가지고 있을 수 있다.
@@ -41,6 +43,24 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 150,
     requiresBestStreak: 7,
   },
+  {
+    id: "hat-medal",
+    category: "hat",
+    name: "출석왕 메달",
+    description: "7일 연속 출석 보상이에요.",
+    icon: "🏅",
+    price: 0,
+    attendanceDays: 7,
+  },
+  {
+    id: "hat-star",
+    category: "hat",
+    name: "번개 별",
+    description: "30일 연속 출석 보상이에요.",
+    icon: "🌟",
+    price: 0,
+    attendanceDays: 30,
+  },
   // 전선 색
   { id: "wire-yellow", category: "wire", name: "실전 노랑", description: "제어선을 모두 노란색으로.", icon: "🟨", price: 40 },
   { id: "wire-pastel", category: "wire", name: "파스텔", description: "부드러운 파스텔 색 전선.", icon: "🍬", price: 50 },
@@ -52,6 +72,15 @@ export const SHOP_ITEMS: ShopItem[] = [
     icon: "🌈",
     price: 70,
     requiresBestStreak: 2,
+  },
+  {
+    id: "wire-gold",
+    category: "wire",
+    name: "황금 전선",
+    description: "14일 연속 출석 보상이에요.",
+    icon: "✨",
+    price: 0,
+    attendanceDays: 14,
   },
   // 쓰는 물건
   {
@@ -69,13 +98,14 @@ export const WIRE_THEMES: Record<string, string[]> = {
   default: ["#2563eb", "#dc2626", "#16a34a", "#9333ea", "#ea580c", "#0891b2", "#be185d", "#4d7c0f"],
   "wire-yellow": ["#eab308", "#facc15", "#ca8a04"],
   "wire-pastel": ["#93c5fd", "#fca5a5", "#86efac", "#c4b5fd", "#fdba74", "#67e8f9", "#f9a8d4"],
+  "wire-gold": ["#d4a017", "#f5c542", "#b8860b", "#ffd966"],
   "wire-neon": ["#22d3ee", "#f0abfc", "#a3e635", "#fb7185", "#facc15", "#818cf8"],
 };
 
 export const findShopItem = (id: string): ShopItem | undefined =>
   SHOP_ITEMS.find((item) => item.id === id);
 
-export type BuyBlocker = "owned" | "streak" | "balance" | "max";
+export type BuyBlocker = "owned" | "streak" | "balance" | "max" | "attendance";
 
 // 지금 살 수 없는 이유. 살 수 있으면 null.
 export function buyBlocker(progress: Progress, item: ShopItem): BuyBlocker | null {
@@ -84,6 +114,7 @@ export function buyBlocker(progress: Progress, item: ShopItem): BuyBlocker | nul
   } else if (progress.shop.owned.includes(item.id)) {
     return "owned";
   }
+  if (item.attendanceDays) return "attendance";
   if (item.requiresBestStreak && progress.streak.best < item.requiresBestStreak) return "streak";
   if (balanceOf(progress) < item.price) return "balance";
   return null;
