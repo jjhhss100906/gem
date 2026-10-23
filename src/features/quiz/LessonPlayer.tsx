@@ -31,9 +31,18 @@ export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const [response, setResponse] = useState<string[]>([]);
   // 확인을 누른 뒤의 결과. null이면 아직 답하는 중.
   const [verdict, setVerdict] = useState<boolean | null>(null);
+  // 레슨을 끝내고 실제로 받은 ⚡ (복습이면 적거나 0)
+  const [gainedXp, setGainedXp] = useState(0);
 
   if (isFinished(session)) {
-    return <FinishScreen lesson={lesson} mistakes={session.mistakes} streak={streak} />;
+    return (
+      <FinishScreen
+        lesson={lesson}
+        mistakes={session.mistakes}
+        streak={streak}
+        gainedXp={gainedXp}
+      />
+    );
   }
 
   const questionIndex = currentQuestion(session) as number;
@@ -51,7 +60,7 @@ export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
     setSession(advanced);
     setResponse([]);
     setVerdict(null);
-    if (isFinished(advanced)) complete(lesson.id, LESSON_XP);
+    if (isFinished(advanced)) setGainedXp(complete(lesson.id, LESSON_XP));
   };
 
   const leave = () => {
@@ -225,10 +234,12 @@ function FinishScreen({
   lesson,
   mistakes,
   streak,
+  gainedXp,
 }: {
   lesson: Lesson;
   mistakes: number;
   streak: number;
+  gainedXp: number;
 }) {
   const total = lesson.questions.length;
   const accuracy = Math.round((total / (total + mistakes)) * 100);
@@ -239,9 +250,14 @@ function FinishScreen({
       <div>
         <h1 className="text-4xl text-amber-500">레슨 완료!</h1>
         <p className="mt-1 text-slate-600">{lesson.title}을(를) 끝냈어요.</p>
+        {gainedXp < LESSON_XP && (
+          <p className="mt-1 text-xs text-slate-500">
+            복습은 같은 레슨당 하루 한 번만 ⚡를 조금 받아요.
+          </p>
+        )}
       </div>
       <div className="grid w-full grid-cols-3 gap-3">
-        <Stat label="경험치" value={`+${LESSON_XP}`} tone="border-amber-400 text-amber-600" />
+        <Stat label="받은 ⚡" value={`+${gainedXp}`} tone="border-amber-400 text-amber-600" />
         <Stat label="정확도" value={`${accuracy}%`} tone="border-green-500 text-green-600" />
         <Stat label="연속 학습" value={`🔥 ${streak}`} tone="border-orange-400 text-orange-600" />
       </div>
