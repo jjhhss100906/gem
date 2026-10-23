@@ -90,3 +90,25 @@ test("sequential start: MC2 starts only after MC1, and PB0 stops both", async ()
     [],
   );
 });
+
+test("timer sequential: MC2 starts by itself after the timer, PB0 stops everything", async () => {
+  const { timerSequentialProblem: problem } = await import(
+    "../src/domain/problems/timerSequential.ts"
+  );
+  assert.deepEqual(run(problem, [{ pressed: ["PB1"] }, {}]), ["MC1", "T"]);
+  assert.deepEqual(
+    run(problem, [{ pressed: ["PB1"] }, {}, { timersDone: ["T"] }]),
+    ["MC1", "MC2", "RL", "T"],
+  );
+  assert.deepEqual(
+    run(problem, [{ pressed: ["PB1"] }, {}, { timersDone: ["T"] }, { pressed: ["PB0"] }]),
+    [],
+  );
+});
+
+test("two stop points: either stop button turns the motor off", async () => {
+  const { twoStopPointsProblem: problem } = await import("../src/domain/problems/twoStopPoints.ts");
+  assert.deepEqual(run(problem, [{ pressed: ["PB1"] }, {}]), ["MC", "RL"]);
+  assert.deepEqual(run(problem, [{ pressed: ["PB1"] }, {}, { pressed: ["PB0"] }, {}]), []);
+  assert.deepEqual(run(problem, [{ pressed: ["PB1"] }, {}, { pressed: ["PB2"] }, {}]), []);
+});
