@@ -64,7 +64,7 @@ export default function ShopView() {
             <h2 className="text-xl">{title}</h2>
             <p className="text-sm text-slate-500">{hint}</p>
           </div>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {SHOP_ITEMS.filter((item) => item.category === category).map((item) => (
               <li key={item.id}>
                 <ShopCard
