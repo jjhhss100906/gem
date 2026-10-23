@@ -17,8 +17,10 @@ import { timerCircuitsLesson } from "./lessons/timerCircuits.ts";
 import { wiringRulesLesson } from "./lessons/wiringRules.ts";
 import type { Lesson, PathItem, Unit } from "./types.ts";
 
-// 레슨 하나를 끝냈을 때 받는 XP (결선 문제는 PRACTICE_XP)
+// 레슨 하나를 끝냈을 때 받는 XP
 export const LESSON_XP = 10;
+// 결선 문제를 처음 맞혔을 때 받는 XP
+export const PRACTICE_XP = 20;
 
 const lesson = (item: Lesson): PathItem => ({ kind: "lesson", lesson: item });
 

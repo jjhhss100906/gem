@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { PRACTICE_XP } from "../../domain/course/index.ts";
 import { gradeWiring } from "../../domain/grading.ts";
 import { getNextHint, getWiringProgress, type Hint } from "../../domain/hint.ts";
 import { describeTerminal } from "../../domain/labels.ts";
@@ -12,9 +13,6 @@ import { useIsNarrow } from "../shell/useIsNarrow";
 import { reflowDevices } from "./geometry.ts";
 import { useWiring } from "./useWiring";
 import WiringBoard, { type TerminalHighlights } from "./WiringBoard";
-
-// 결선 문제를 맞혔을 때 받는 XP
-export const PRACTICE_XP = 20;
 
 const EMPTY_HIGHLIGHTS: TerminalHighlights = {
   missing: new Set(),
