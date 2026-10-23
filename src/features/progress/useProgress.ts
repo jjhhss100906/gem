@@ -9,6 +9,7 @@ import {
   toDateKey,
   type Progress,
 } from "../../domain/progress.ts";
+import { checkIn as checkInOn, type AttendanceReward } from "../../domain/attendance.ts";
 import { buyItem, equipItem, findShopItem } from "../../domain/shop.ts";
 
 // 진행 상황은 이 브라우저의 localStorage에 저장한다.
@@ -74,8 +75,16 @@ export function useProgress() {
     [update],
   );
 
+  // 오늘 출석 체크. 이미 했으면 null.
+  const checkIn = useCallback((): AttendanceReward | null => {
+    const result = checkInOn(parseProgress(read()), toDateKey(new Date()));
+    if (result.reward) write(JSON.stringify(result.progress));
+    return result.reward;
+  }, []);
+
   return {
     progress,
+    checkIn,
     streak,
     balance: balanceOf(progress),
     buy,
