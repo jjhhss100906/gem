@@ -2,11 +2,14 @@
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import {
+  balanceOf,
   completeItem,
   currentStreak,
   parseProgress,
   toDateKey,
+  type Progress,
 } from "../../domain/progress.ts";
+import { buyItem, equipItem, findShopItem } from "../../domain/shop.ts";
 
 // 진행 상황은 이 브라우저의 localStorage에 저장한다.
 const STORAGE_KEY = "electric-practice:progress";
@@ -50,9 +53,33 @@ export function useProgress() {
     write(JSON.stringify(completeItem(latest, itemId, xp, toDateKey(new Date()))));
   }, []);
 
+  // 저장소의 최신 값에 바꾸기를 적용한다 (다른 탭에서 바뀐 것도 반영).
+  const update = useCallback((change: (latest: Progress) => Progress) => {
+    write(JSON.stringify(change(parseProgress(read()))));
+  }, []);
+
+  const buy = useCallback(
+    (itemId: string) => {
+      const item = findShopItem(itemId);
+      if (item) update((latest) => buyItem(latest, item));
+    },
+    [update],
+  );
+
+  const equip = useCallback(
+    (itemId: string) => {
+      const item = findShopItem(itemId);
+      if (item) update((latest) => equipItem(latest, item));
+    },
+    [update],
+  );
+
   return {
     progress,
     streak,
+    balance: balanceOf(progress),
+    buy,
+    equip,
     isCompleted: (itemId: string) => progress.completed.includes(itemId),
     complete,
   };
