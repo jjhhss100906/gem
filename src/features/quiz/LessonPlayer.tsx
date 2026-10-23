@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { checkAnswer } from "../../domain/course/check.ts";
 import { shuffleChoices } from "../../domain/course/shuffle.ts";
+import { quizKey } from "../../domain/mistakes.ts";
 import { LESSON_XP } from "../../domain/course/index.ts";
 import {
   advance,
@@ -22,11 +23,20 @@ import ChoiceList from "./ChoiceList";
 import PinPicker from "./PinPicker";
 import SymbolIcon from "./SymbolIcon";
 
+const CONTINUE_BUTTON =
+  "w-full rounded-2xl border-b-4 border-blue-700 bg-blue-500 py-3.5 text-lg font-extrabold text-white transition active:translate-y-0.5 active:border-b-2";
+
 const PRAISES = ["정답이에요!", "잘했어요!", "완벽해요!", "멋져요!"];
 
-export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
+interface LessonPlayerProps {
+  lesson: Lesson;
+  // 오답 노트 복습: 문제마다 원래 레슨의 키를 넘기고, 맞히면 오답 노트에서 지운다.
+  review?: { questionKeys: string[]; onExit: () => void };
+}
+
+export default function LessonPlayer({ lesson, review }: LessonPlayerProps) {
   const router = useRouter();
-  const { complete, streak } = useProgress();
+  const { complete, streak, markQuiz } = useProgress();
   const [session, setSession] = useState(() => startSession(lesson.questions.length));
   const [response, setResponse] = useState<string[]>([]);
   // 확인을 누른 뒤의 결과. null이면 아직 답하는 중.
@@ -41,6 +51,7 @@ export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
         mistakes={session.mistakes}
         streak={streak}
         gainedXp={gainedXp}
+        onExit={review?.onExit}
       />
     );
   }
@@ -52,6 +63,11 @@ export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const check = () => {
     const isCorrect = checkAnswer(question, response);
     setVerdict(isCorrect);
+    markQuiz(
+      review?.questionKeys[questionIndex] ?? quizKey(lesson.id, questionIndex),
+      isCorrect,
+      review !== undefined,
+    );
     setSession((current) => recordAnswer(current, isCorrect));
   };
 
@@ -60,12 +76,14 @@ export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
     setSession(advanced);
     setResponse([]);
     setVerdict(null);
-    if (isFinished(advanced)) setGainedXp(complete(lesson.id, LESSON_XP));
+    // 오답 노트 복습은 레슨 완료로 치지 않는다.
+    if (isFinished(advanced) && !review) setGainedXp(complete(lesson.id, LESSON_XP));
   };
 
   const leave = () => {
     if (window.confirm("레슨을 그만둘까요? 지금까지 푼 내용은 저장되지 않아요.")) {
-      router.push("/");
+      if (review) review.onExit();
+      else router.push("/");
     }
   };
 
@@ -235,11 +253,14 @@ function FinishScreen({
   mistakes,
   streak,
   gainedXp,
+  onExit,
 }: {
   lesson: Lesson;
   mistakes: number;
   streak: number;
   gainedXp: number;
+  // 오답 노트 복습이면 오답 노트로 돌아간다.
+  onExit?: () => void;
 }) {
   const total = lesson.questions.length;
   const accuracy = Math.round((total / (total + mistakes)) * 100);
@@ -248,9 +269,13 @@ function FinishScreen({
     <div className="mx-auto flex min-h-full w-full max-w-md flex-col items-center justify-center gap-6 px-4 py-10 text-center">
       <MyMascot mood="cheer" className="size-36 animate-bounce" />
       <div>
-        <h1 className="text-4xl text-amber-500">레슨 완료!</h1>
-        <p className="mt-1 text-slate-600">{lesson.title}을(를) 끝냈어요.</p>
-        {gainedXp < LESSON_XP && (
+        <h1 className="text-4xl text-amber-500">{onExit ? "복습 완료!" : "레슨 완료!"}</h1>
+        <p className="mt-1 text-slate-600">
+          {onExit
+            ? "맞힌 문제는 오답 노트에서 지웠어요."
+            : `${lesson.title}을(를) 끝냈어요.`}
+        </p>
+        {!onExit && gainedXp < LESSON_XP && (
           <p className="mt-1 text-xs text-slate-500">
             복습은 같은 레슨당 하루 한 번만 ⚡를 조금 받아요.
           </p>
@@ -261,12 +286,15 @@ function FinishScreen({
         <Stat label="정확도" value={`${accuracy}%`} tone="border-green-500 text-green-600" />
         <Stat label="연속 학습" value={`🔥 ${streak}`} tone="border-orange-400 text-orange-600" />
       </div>
-      <Link
-        href="/"
-        className="w-full rounded-2xl border-b-4 border-blue-700 bg-blue-500 py-3.5 text-lg font-extrabold text-white transition active:translate-y-0.5 active:border-b-2"
-      >
-        계속하기
-      </Link>
+      {onExit ? (
+        <button type="button" onClick={onExit} className={CONTINUE_BUTTON}>
+          오답 노트로 돌아가기
+        </button>
+      ) : (
+        <Link href="/" className={CONTINUE_BUTTON}>
+          계속하기
+        </Link>
+      )}
     </div>
   );
 }
