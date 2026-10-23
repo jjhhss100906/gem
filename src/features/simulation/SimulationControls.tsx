@@ -1,6 +1,7 @@
 "use client";
 
 import type { KeyboardEvent } from "react";
+import { DEFAULT_SELECTOR } from "../../domain/simulate.ts";
 import { TIMER_SECONDS, type Simulation, type SimulatorDevice } from "./useSimulation";
 
 // 푸시버튼(누르고 있는 동안만), EOCR 트립 전환, 처음 상태로 버튼
@@ -11,9 +12,13 @@ export default function SimulationControls({
   devices: SimulatorDevice[];
   simulation: Simulation;
 }) {
-  const { inputs, energized, runningTimers, press, release, toggleTrip, reset } = simulation;
-  const buttons = devices.filter(({ kind }) => kind === "PB_NO" || kind === "PB_NC");
+  const { inputs, energized, runningTimers, press, release, toggleTrip, toggleSelector, toggleLevel, reset } =
+    simulation;
+  // 누르고 있는 동안만 동작하는 것: 푸시버튼, 리밋 스위치
+  const buttons = devices.filter(({ kind }) => kind === "PB_NO" || kind === "PB_NC" || kind === "LS");
   const eocrs = devices.filter(({ kind }) => kind === "EOCR");
+  const selectors = devices.filter(({ kind }) => kind === "SS");
+  const floatless = devices.filter(({ kind }) => kind === "FLS");
   const onNames = devices.filter(({ id }) => energized.has(id)).map(({ label }) => label);
 
   const holdKeys = (id: string) => ({
@@ -68,6 +73,35 @@ export default function SimulationControls({
             {inputs.tripped.has(id) ? `${label} 복귀시키기` : `${label} 트립시키기`}
           </button>
         ))}
+        {selectors.map(({ id, label }) => {
+          const position = inputs.selectors?.[id] ?? DEFAULT_SELECTOR;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => toggleSelector(id)}
+              className="rounded-xl border-2 border-b-4 border-slate-400 bg-slate-100 px-4 py-2 text-sm font-bold"
+            >
+              {label}: {position === "A" ? "자동(A)" : "수동(M)"} ↻
+            </button>
+          );
+        })}
+        {floatless.map(({ id, label }) => {
+          const sensing = inputs.levels?.has(id) ?? false;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={sensing}
+              onClick={() => toggleLevel(id)}
+              className={`rounded-xl border-2 border-b-4 px-4 py-2 text-sm font-bold ${
+                sensing ? "border-sky-700 bg-sky-500 text-white" : "border-slate-300 bg-white hover:bg-slate-50"
+              }`}
+            >
+              💧 {label} 수위 감지 {sensing ? "끄기" : "켜기"}
+            </button>
+          );
+        })}
         <button
           type="button"
           onClick={reset}
