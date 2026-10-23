@@ -54,6 +54,24 @@ export const DEVICE_INTERNALS: Record<DeviceKind, DeviceInternals> = {
     ],
     load: ["2", "7"],
   },
+  MC12: {
+    contacts: [
+      { pins: ["1", "7"], normally: "NO" },
+      { pins: ["2", "8"], normally: "NO" },
+      { pins: ["3", "9"], normally: "NO" },
+      { pins: ["4", "10"], normally: "NO" },
+      { pins: ["5", "11"], normally: "NC" },
+    ],
+    load: ["6", "12"],
+  },
+  // 주회로(1-7 · 2-8 · 3-9)는 제어회로 시뮬레이션에서 다루지 않는다.
+  EOCR12: {
+    contacts: [
+      { pins: ["10", "4"], normally: "NC" },
+      { pins: ["10", "5"], normally: "NO" },
+    ],
+    load: ["6", "12"],
+  },
   FR: {
     contacts: [
       { pins: ["8", "6"], normally: "NO", flicker: true },

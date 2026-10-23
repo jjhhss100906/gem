@@ -3,6 +3,8 @@ export type DeviceKind =
   | "POWER"
   | "EOCR"
   | "MC"
+  | "MC12"
+  | "EOCR12"
   | "RELAY"
   | "TIMER"
   | "FR"
