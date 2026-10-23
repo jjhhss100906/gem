@@ -20,7 +20,8 @@ test("records quiz mistakes, lists the most missed first, and clears them", () =
   const list = listQuizMistakes(progress);
   assert.deepEqual(list.map(({ key }) => key), [b, a]);
   assert.equal(list[0].record.count, 2);
-  assert.equal(list[0].question.type, "choice");
+  assert.equal(list[0].lesson.id, "lesson-eocr");
+  assert.ok(list[0].question.prompt.length > 0);
 
   progress = clearQuizMistake(progress, b);
   assert.deepEqual(listQuizMistakes(progress).map(({ key }) => key), [a]);
