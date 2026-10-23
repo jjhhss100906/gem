@@ -78,3 +78,22 @@ test("every wiring problem appears somewhere on the learning path", async () => 
   );
   for (const problem of PROBLEMS) assert.ok(onPath.has(problem.id), problem.id);
 });
+
+test("shuffled choices keep every choice and spread out the answer position", async () => {
+  const { shuffleChoices } = await import("../src/domain/course/shuffle.ts");
+  const choiceQuestions = lessons.flatMap(({ questions }) =>
+    questions.filter((question) => question.type === "choice"),
+  );
+  let answerFirst = 0;
+  for (const question of choiceQuestions) {
+    const shuffled = shuffleChoices(question.choices, question.prompt);
+    assert.deepEqual(
+      shuffled.map(({ id }) => id).sort(),
+      question.choices.map(({ id }) => id).sort(),
+    );
+    // 같은 문제는 늘 같은 순서 (서버 · 브라우저 화면 일치)
+    assert.deepEqual(shuffleChoices(question.choices, question.prompt), shuffled);
+    if (shuffled[0].id === question.answer) answerFirst += 1;
+  }
+  assert.ok(answerFirst <= choiceQuestions.length / 2, `정답이 첫 번째인 문제 ${answerFirst}개`);
+});
