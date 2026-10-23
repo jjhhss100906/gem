@@ -7,13 +7,19 @@ import { mcLampProblem } from "./mcLamp.ts";
 import { mcTwoLampsProblem } from "./mcTwoLamps.ts";
 import { parallelOrProblem } from "./parallelOr.ts";
 import { relayLampsProblem } from "./relayLamps.ts";
+import { relayLampsHoldProblem } from "./relayLampsHold.ts";
 import { relaySelfHoldingProblem } from "./relaySelfHolding.ts";
+import { relayToMcProblem } from "./relayToMc.ts";
 import { selfHoldingProblem } from "./selfHolding.ts";
 import { selfHoldingLampsProblem } from "./selfHoldingLamps.ts";
 import { sequentialStartProblem } from "./sequentialStart.ts";
 import { seriesAndProblem } from "./seriesAnd.ts";
+import { stopStartSeriesProblem } from "./stopStartSeries.ts";
 import { timerDelayOnProblem } from "./timerDelayOn.ts";
+import { timerSequentialProblem } from "./timerSequential.ts";
 import { timerStopProblem } from "./timerStop.ts";
+import { twoStartPointsProblem } from "./twoStartPoints.ts";
+import { twoStopPointsProblem } from "./twoStopPoints.ts";
 
 // 쉬운 문제부터 차례로 푼다.
 export const PROBLEMS: Problem[] = [
@@ -22,6 +28,7 @@ export const PROBLEMS: Problem[] = [
   lampNcProblem,
   seriesAndProblem,
   parallelOrProblem,
+  stopStartSeriesProblem,
   mcLampProblem,
   // 기본
   basicSelfHoldingProblem,
@@ -31,10 +38,15 @@ export const PROBLEMS: Problem[] = [
   relaySelfHoldingProblem,
   eocrAlarmProblem,
   timerDelayOnProblem,
+  twoStopPointsProblem,
+  twoStartPointsProblem,
+  relayToMcProblem,
+  relayLampsHoldProblem,
   // 시험형
   selfHoldingProblem,
   timerStopProblem,
   sequentialStartProblem,
+  timerSequentialProblem,
 ];
 
 export const findProblem = (id: string): Problem | undefined =>

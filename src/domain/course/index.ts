@@ -5,6 +5,7 @@ import { eocrLesson } from "./lessons/eocr.ts";
 import { eocrActionLesson } from "./lessons/eocrAction.ts";
 import { firstStepLesson } from "./lessons/firstStep.ts";
 import { mcLesson } from "./lessons/mc.ts";
+import { multiPointLesson } from "./lessons/multiPoint.ts";
 import { pathLesson } from "./lessons/path.ts";
 import { relayLesson } from "./lessons/relay.ts";
 import { selfHoldingLesson } from "./lessons/selfHolding.ts";
@@ -40,6 +41,7 @@ export const COURSE: Unit[] = [
       lesson(buttonsLesson),
       practice("lamp-button", "💡"),
       practice("lamp-nc", "🔴"),
+      practice("stop-start-series", "🚥"),
       lesson(mcLesson),
       lesson(eocrLesson),
       lesson(timerLesson),
@@ -83,16 +85,31 @@ export const COURSE: Unit[] = [
     ],
   },
   {
+    id: "unit-applied",
+    title: "4단원 · 응용 회로",
+    subtitle: "두 곳에서 켜고 끄기, 릴레이로 MC 켜기",
+    icon: "🎛️",
+    color: "rose",
+    items: [
+      lesson(multiPointLesson),
+      practice("two-stop-points", "✋"),
+      practice("two-start-points", "👆"),
+      practice("relay-to-mc", "⛓️"),
+      practice("relay-lamps-hold", "🔁"),
+    ],
+  },
+  {
     id: "unit-exam",
-    title: "4단원 · 시험형 회로",
-    subtitle: "결선 규칙, 표시등 · EOCR, 순차 기동",
+    title: "5단원 · 시험형 회로",
+    subtitle: "결선 규칙, 표시등 · EOCR, 순차 기동, 지연 기동",
     icon: "🏆",
     color: "amber",
     items: [
       lesson(wiringRulesLesson),
       practice("self-holding", "🏁"),
       lesson(sequentialLesson),
-      practice("sequential-start", "🏆"),
+      practice("sequential-start", "🪜"),
+      practice("timer-sequential", "🏆"),
     ],
   },
 ];
