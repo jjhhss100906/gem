@@ -1,7 +1,11 @@
 import { DEVICE_INTERNALS, type InternalContact } from "./deviceInternals.ts";
 import { toTerminalRef } from "./devices.ts";
 import { DEFAULT_SELECTOR, type SimulationInputs } from "./simulate.ts";
-import type { DeviceInstance, Problem, TerminalRef, Wire } from "./types.ts";
+import type { DeviceInstance, TerminalRef, Wire } from "./types.ts";
+
+// 시뮬레이션에는 기구 ID와 종류만 있으면 된다 (제어판 위치는 필요 없음).
+type SimDevice = Pick<DeviceInstance, "id" | "kind">;
+type SimCircuit = { devices: readonly SimDevice[] };
 import { UnionFind } from "./unionFind.ts";
 
 export interface BoardSimulation {
@@ -16,7 +20,7 @@ export interface BoardSimulation {
 }
 
 function isContactClosed(
-  device: DeviceInstance,
+  device: SimDevice,
   contact: InternalContact,
   inputs: SimulationInputs,
   energized: ReadonlySet<string>,
@@ -43,7 +47,7 @@ function isContactClosed(
 
 // 이전 여자 상태로 접점을 판단해 전기 길을 묶고, 새로 여자되는 기구를 구한다.
 function evaluate(
-  problem: Problem,
+  problem: SimCircuit,
   wires: readonly Wire[],
   inputs: SimulationInputs,
   energized: ReadonlySet<string>,
@@ -90,7 +94,7 @@ const sameSet = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean =>
 
 // 입력이 바뀐 뒤 회로가 안정될 때까지 반복한다. previous를 이어 받아야 자기유지가 표현된다.
 export function simulateBoard(
-  problem: Problem,
+  problem: SimCircuit,
   wires: readonly Wire[],
   inputs: SimulationInputs,
   previous: ReadonlySet<string> = new Set(),
@@ -124,7 +128,7 @@ export function simulateBoard(
 // 전선 · 붙은 접점으로 된 그래프에서 막다른 가지(전원 · 켜진 부하로 이어지지 않는 끝)를
 // 반복해서 잘라 내면, 전원에서 켜진 부하까지 가는 길만 남는다.
 function currentPathTerminals(
-  problem: Problem,
+  problem: SimCircuit,
   wires: readonly Wire[],
   closedContacts: [TerminalRef, TerminalRef][],
   energized: ReadonlySet<string>,
@@ -168,7 +172,7 @@ function currentPathTerminals(
 
 // 회로도에 그린 접점(기구 ID + 두 단자)이 지금 붙어 있는지. 기구 안에 그런 접점이 없으면 null.
 export function isPartClosed(
-  device: DeviceInstance,
+  device: SimDevice,
   pins: readonly [string, string],
   inputs: SimulationInputs,
   energized: ReadonlySet<string>,

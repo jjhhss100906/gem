@@ -105,3 +105,7 @@ export function schematicProblems(schematic: Schematic): string[] {
   }
   return problems;
 }
+
+// 정답 결선을 실제 전선 목록으로: 묶음마다 A-B, B-C처럼 차례로 잇는다(한 단자에 2가닥 이하).
+export const referenceWires = (nets: TerminalRef[][]): [TerminalRef, TerminalRef][] =>
+  nets.flatMap((net) => net.slice(1).map((terminal, index) => [net[index], terminal] as [TerminalRef, TerminalRef]));
