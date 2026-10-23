@@ -1,6 +1,7 @@
 import AttendanceCard from "@/features/attendance/AttendanceCard";
 import HomeHero from "@/features/path/HomeHero";
 import LearningPath from "@/features/path/LearningPath";
+import ReviewShortcut from "@/features/review/ReviewShortcut";
 
 export default function Home() {
   return (
@@ -11,6 +12,7 @@ export default function Home() {
       </div>
       <AttendanceCard />
       <HomeHero />
+      <ReviewShortcut />
       <LearningPath />
     </main>
   );
