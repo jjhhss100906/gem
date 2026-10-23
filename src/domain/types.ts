@@ -1,3 +1,5 @@
+import type { Schematic } from "./schematic/types.ts";
+
 // 기구 종류
 export type DeviceKind =
   | "POWER"
@@ -79,5 +81,8 @@ export interface Problem {
   devices: DeviceInstance[];
   // 정답: 전기적으로 같은 점이어야 하는 단자 묶음
   answerNets: TerminalRef[][];
-  ladder: LadderRung[];
+  // 옛 가로형 회로도 (새 문제는 schematic을 쓴다)
+  ladder?: LadderRung[];
+  // 시험지형 세로 회로도. 있으면 정답 결선은 여기서 계산한다.
+  schematic?: Schematic;
 }
