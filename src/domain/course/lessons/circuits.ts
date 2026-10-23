@@ -16,5 +16,6 @@ export function problemCircuit(problemId: string): QuizCircuit {
   return {
     devices: problem.devices.map(({ id, kind, label }) => ({ id, kind, label })),
     rungs: problem.ladder,
+    schematic: problem.schematic,
   };
 }
