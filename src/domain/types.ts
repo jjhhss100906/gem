@@ -5,9 +5,14 @@ export type DeviceKind =
   | "MC"
   | "RELAY"
   | "TIMER"
+  | "FR"
+  | "FLS"
+  | "SS"
   | "PB_NO"
   | "PB_NC"
-  | "LAMP";
+  | "LS"
+  | "LAMP"
+  | "BZ";
 
 export interface TerminalSpec {
   // 기구 안에서 단자를 구분하는 값 (예: "A1", "13", "2")
@@ -22,6 +27,8 @@ export interface DeviceSpec {
   terminals: TerminalSpec[];
   // 수험서 · 시험장 기구에 따라 핀 배치가 다를 수 있으면 true
   needsVerification?: boolean;
+  // 제어판 그림에서 한 줄에 놓을 단자 수 (기본 4, 12핀 소켓은 6)
+  perRow?: number;
 }
 
 // 문제에 배치된 기구 하나 (예: id "MC", kind "MC", label "MC")

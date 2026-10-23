@@ -66,6 +66,45 @@ export const DEVICE_SPECS: Record<DeviceKind, DeviceSpec> = {
       { pin: "5", description: "한시 b접점 (시간 지나면 떨어짐)" },
     ],
   },
+  FR: {
+    kind: "FR",
+    name: "플리커 릴레이 (FR, 8핀)",
+    needsVerification: true,
+    terminals: [
+      { pin: "1", description: "사용하지 않음" },
+      { pin: "2", description: "전원" },
+      { pin: "3", description: "사용하지 않음" },
+      { pin: "4", description: "사용하지 않음" },
+      { pin: "8", description: "공통 (8-6 a접점, 8-5 b접점)" },
+      { pin: "7", description: "전원" },
+      { pin: "6", description: "a접점 (번갈아 붙었다 떨어짐)" },
+      { pin: "5", description: "b접점 (번갈아 떨어졌다 붙음)" },
+    ],
+  },
+  FLS: {
+    kind: "FLS",
+    name: "플로트리스 스위치 (FLS, 8핀)",
+    needsVerification: true,
+    terminals: [
+      { pin: "1", description: "전극 E3 (공통 · 접지)" },
+      { pin: "2", description: "사용하지 않음" },
+      { pin: "3", description: "출력 접점 (4-3)" },
+      { pin: "4", description: "출력 접점 공통 (4-3)" },
+      { pin: "8", description: "전극 E1" },
+      { pin: "7", description: "전극 E2" },
+      { pin: "6", description: "전원" },
+      { pin: "5", description: "전원" },
+    ],
+  },
+  SS: {
+    kind: "SS",
+    name: "셀렉터 스위치 (SS, 자동 A · 수동 M)",
+    terminals: [
+      { pin: "C", description: "공통" },
+      { pin: "A", description: "자동(A) 쪽 접점" },
+      { pin: "M", description: "수동(M) 쪽 접점" },
+    ],
+  },
   PB_NO: {
     kind: "PB_NO",
     name: "푸시버튼 (NO)",
@@ -80,6 +119,22 @@ export const DEVICE_SPECS: Record<DeviceKind, DeviceSpec> = {
     terminals: [
       { pin: "1", description: "b접점 (누르면 떨어짐)" },
       { pin: "2", description: "b접점 (누르면 떨어짐)" },
+    ],
+  },
+  LS: {
+    kind: "LS",
+    name: "리밋 스위치 (LS)",
+    terminals: [
+      { pin: "1", description: "a접점 (눌리면 붙음)" },
+      { pin: "2", description: "a접점 (눌리면 붙음)" },
+    ],
+  },
+  BZ: {
+    kind: "BZ",
+    name: "부저 (BZ)",
+    terminals: [
+      { pin: "1", description: "부저 단자" },
+      { pin: "2", description: "부저 단자" },
     ],
   },
   LAMP: {

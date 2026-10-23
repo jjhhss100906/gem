@@ -6,6 +6,12 @@ export interface InternalContact {
   normally: "NO" | "NC";
   // 타이머 한시 접점이면 true (설정 시간이 지나야 바뀜)
   timed?: boolean;
+  // 플리커 릴레이 접점: 코일이 켜져 있는 동안 번갈아 바뀐다
+  flicker?: boolean;
+  // 플로트리스 스위치 출력: 전원이 들어오고 수위를 감지하면 바뀐다
+  level?: boolean;
+  // 셀렉터 스위치: 손잡이가 이쪽에 있을 때 붙는다
+  selector?: "A" | "M";
 }
 
 export interface DeviceInternals {
@@ -48,7 +54,26 @@ export const DEVICE_INTERNALS: Record<DeviceKind, DeviceInternals> = {
     ],
     load: ["2", "7"],
   },
+  FR: {
+    contacts: [
+      { pins: ["8", "6"], normally: "NO", flicker: true },
+      { pins: ["8", "5"], normally: "NC", flicker: true },
+    ],
+    load: ["2", "7"],
+  },
+  FLS: {
+    contacts: [{ pins: ["4", "3"], normally: "NO", level: true }],
+    load: ["6", "5"],
+  },
+  SS: {
+    contacts: [
+      { pins: ["C", "A"], normally: "NO", selector: "A" },
+      { pins: ["C", "M"], normally: "NO", selector: "M" },
+    ],
+  },
   PB_NO: { contacts: [{ pins: ["1", "2"], normally: "NO" }] },
   PB_NC: { contacts: [{ pins: ["1", "2"], normally: "NC" }] },
+  LS: { contacts: [{ pins: ["1", "2"], normally: "NO" }] },
+  BZ: { contacts: [], load: ["1", "2"] },
   LAMP: { contacts: [], load: ["X1", "X2"] },
 };
