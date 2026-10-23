@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useReducer } from "react";
-import type { SimulationInputs } from "../../domain/simulate.ts";
+import { DEFAULT_SELECTOR, type SimulationInputs } from "../../domain/simulate.ts";
 import type { DeviceKind } from "../../domain/types.ts";
 
 // 체험에서는 타이머 설정 시간을 짧게 둔다.
@@ -25,13 +25,23 @@ interface State {
 }
 
 type Action =
-  | { type: "press" | "release" | "toggleTrip" | "timerDone"; id: string }
+  | {
+      type: "press" | "release" | "toggleTrip" | "timerDone" | "toggleSelector" | "toggleLevel";
+      id: string;
+    }
+  | { type: "flicker" }
   | { type: "reset" };
+
+// 플리커 릴레이 접점이 바뀌는 간격
+const FLICKER_MS = 600;
 
 const EMPTY_INPUTS: SimulationInputs = {
   pressed: new Set(),
   tripped: new Set(),
   timersDone: new Set(),
+  selectors: {},
+  levels: new Set(),
+  flickerOn: false,
 };
 
 const withItem = (set: ReadonlySet<string>, id: string, on: boolean) => {
@@ -67,6 +77,25 @@ export function useSimulation(devices: SimulatorDevice[], solve: Solve) {
           },
           state.energized,
         );
+      case "toggleSelector": {
+        const current = inputs.selectors?.[action.id] ?? DEFAULT_SELECTOR;
+        return settle(
+          {
+            ...inputs,
+            selectors: { ...inputs.selectors, [action.id]: current === "A" ? "M" : "A" },
+          },
+          state.energized,
+        );
+      }
+      case "toggleLevel": {
+        const levels = inputs.levels ?? new Set<string>();
+        return settle(
+          { ...inputs, levels: withItem(levels, action.id, !levels.has(action.id)) },
+          state.energized,
+        );
+      }
+      case "flicker":
+        return settle({ ...inputs, flickerOn: !inputs.flickerOn }, state.energized);
       case "timerDone":
         return settle(
           { ...inputs, timersDone: withItem(inputs.timersDone, action.id, true) },
@@ -97,6 +126,14 @@ export function useSimulation(devices: SimulatorDevice[], solve: Solve) {
     return () => handles.forEach((handle) => window.clearTimeout(handle));
   }, [runningKey]);
 
+  // 플리커 릴레이가 켜져 있는 동안 접점을 번갈아 바꾼다.
+  const flickering = devices.some(({ id, kind }) => kind === "FR" && state.energized.has(id));
+  useEffect(() => {
+    if (!flickering) return;
+    const handle = window.setInterval(() => dispatch({ type: "flicker" }), FLICKER_MS);
+    return () => window.clearInterval(handle);
+  }, [flickering]);
+
   return {
     inputs: state.inputs,
     energized: state.energized,
@@ -104,6 +141,8 @@ export function useSimulation(devices: SimulatorDevice[], solve: Solve) {
     press: (id: string) => dispatch({ type: "press", id }),
     release: (id: string) => dispatch({ type: "release", id }),
     toggleTrip: (id: string) => dispatch({ type: "toggleTrip", id }),
+    toggleSelector: (id: string) => dispatch({ type: "toggleSelector", id }),
+    toggleLevel: (id: string) => dispatch({ type: "toggleLevel", id }),
     reset: () => dispatch({ type: "reset" }),
   };
 }
