@@ -4,6 +4,7 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 import {
   balanceOf,
   completeItem,
+  xpForCompletion,
   currentStreak,
   parseProgress,
   toDateKey,
@@ -49,9 +50,13 @@ export function useProgress() {
   // 미리 렌더링할 때는 현재 시각을 쓰면 안 되므로, 저장값이 있는 브라우저에서만 날짜를 계산한다.
   const streak = raw === null ? 0 : currentStreak(progress, toDateKey(new Date()));
 
-  const complete = useCallback((itemId: string, xp: number) => {
+  // 끝냈다고 기록하고, 이번에 실제로 받은 ⚡를 돌려준다.
+  const complete = useCallback((itemId: string, xp: number): number => {
     const latest = parseProgress(read());
-    write(JSON.stringify(completeItem(latest, itemId, xp, toDateKey(new Date()))));
+    const today = toDateKey(new Date());
+    const gained = xpForCompletion(latest, itemId, xp, today);
+    write(JSON.stringify(completeItem(latest, itemId, xp, today)));
+    return gained;
   }, []);
 
   // 저장소의 최신 값에 바꾸기를 적용한다 (다른 탭에서 바뀐 것도 반영).
