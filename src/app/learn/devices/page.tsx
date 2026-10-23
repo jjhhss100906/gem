@@ -18,6 +18,11 @@ const ORDER: DeviceKind[] = [
   "EOCR",
   "TIMER",
   "RELAY",
+  "FR",
+  "FLS",
+  "SS",
+  "LS",
+  "BZ",
 ];
 
 export default function DevicesPage() {
