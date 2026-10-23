@@ -15,12 +15,17 @@ test("first completion gives full XP and starts a streak", () => {
   assert.deepEqual(progress.streak, { count: 1, lastDate: "2026-10-22", best: 1, freezes: 0 });
 });
 
-test("review gives half XP and does not duplicate completion", () => {
+test("review gives a little XP once a day and does not duplicate completion", () => {
   let progress = completeItem(EMPTY_PROGRESS, "lesson-a", 10, "2026-10-22");
   progress = completeItem(progress, "lesson-a", 10, "2026-10-22");
-  assert.equal(progress.xp, 15);
+  assert.equal(progress.xp, 12);
+  // 같은 날 또 복습하면 ⚡ 없음, 다음 날은 다시 받는다.
+  progress = completeItem(progress, "lesson-a", 10, "2026-10-22");
+  assert.equal(progress.xp, 12);
+  progress = completeItem(progress, "lesson-a", 10, "2026-10-23");
+  assert.equal(progress.xp, 14);
   assert.deepEqual(progress.completed, ["lesson-a"]);
-  assert.equal(progress.streak.count, 1);
+  assert.equal(progress.streak.count, 2);
 });
 
 test("studying on consecutive days grows the streak, a gap resets it", () => {
@@ -55,6 +60,7 @@ test("restores only well-formed progress", () => {
       streak: { count: 2, lastDate: null, best: 2, freezes: 0 },
       shop: { spent: 0, owned: [], equipped: { hat: null, wire: null } },
       attendance: { lastDate: null, count: 0, best: 0, total: 0 },
+      reviews: { date: null, ids: [] },
     },
   );
 });
