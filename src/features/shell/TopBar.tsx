@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useProgress } from "../progress/useProgress";
-import Mascot from "./Mascot";
+import MyMascot from "./MyMascot";
 
 export default function TopBar() {
   const { progress, streak } = useProgress();
@@ -11,7 +11,7 @@ export default function TopBar() {
     <header className="sticky top-0 z-20 border-b-2 border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4">
         <Link href="/" className="font-display flex items-center gap-1 text-xl text-slate-900">
-          <Mascot className="size-9" />
+          <MyMascot className="size-9" />
           찌릿 결선
         </Link>
         <div className="flex items-center gap-2 text-sm font-bold">
