@@ -1,5 +1,6 @@
-// 학습 진행 상황: 경험치(XP), 연속 학습일, 끝낸 레슨 · 문제
+// 학습 진행 상황: 경험치(XP), 연속 학습일, 끝낸 레슨 · 문제, 상점에서 산 물건
 export interface Progress {
+  // 지금까지 모은 전체 XP (⚡). 상점에서 쓴 만큼은 spent에 쌓인다.
   xp: number;
   // 끝낸 레슨 ID와 정답을 맞힌 결선 문제 ID
   completed: string[];
@@ -7,13 +8,23 @@ export interface Progress {
     count: number;
     // 마지막으로 학습한 날 (YYYY-MM-DD, 사용자 시간대 기준)
     lastDate: string | null;
+    // 가장 길었던 연속 학습일 (상점의 특별 아이템 조건)
+    best: number;
+    // 하루를 빠져도 연속 기록을 지켜 주는 🧊 개수
+    freezes: number;
+  };
+  shop: {
+    spent: number;
+    owned: string[];
+    equipped: { hat: string | null; wire: string | null };
   };
 }
 
 export const EMPTY_PROGRESS: Progress = {
   xp: 0,
   completed: [],
-  streak: { count: 0, lastDate: null },
+  streak: { count: 0, lastDate: null, best: 0, freezes: 0 },
+  shop: { spent: 0, owned: [], equipped: { hat: null, wire: null } },
 };
 
 // 날짜 문자열 사이의 일 수 (b - a)
@@ -25,12 +36,28 @@ export const toDateKey = (date: Date): string => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 };
 
-// 오늘 학습했다고 기록한다. 어제도 했으면 연속 일수를 늘리고, 하루라도 빠졌으면 1부터 다시 센다.
+// 쓸 수 있는 전기(⚡) = 모은 XP - 쓴 XP
+export const balanceOf = (progress: Progress): number =>
+  Math.max(0, progress.xp - progress.shop.spent);
+
+// 오늘 학습했다고 기록한다. 어제도 했으면 연속 일수를 늘린다.
+// 하루 이상 빠졌어도 빠진 날만큼 🧊가 있으면 그걸 써서 연속 기록을 지킨다.
 export function recordStudy(progress: Progress, today: string): Progress {
-  const { lastDate, count } = progress.streak;
+  const { lastDate, count, best, freezes } = progress.streak;
   if (lastDate === today) return progress;
-  const continues = lastDate !== null && daysBetween(lastDate, today) === 1;
-  return { ...progress, streak: { count: continues ? count + 1 : 1, lastDate: today } };
+  const missed = lastDate === null ? Infinity : daysBetween(lastDate, today) - 1;
+  const protectedByFreeze = missed >= 1 && missed <= freezes;
+  const continues = missed === 0 || protectedByFreeze;
+  const nextCount = continues ? count + 1 : 1;
+  return {
+    ...progress,
+    streak: {
+      count: nextCount,
+      lastDate: today,
+      best: Math.max(best, nextCount),
+      freezes: protectedByFreeze ? freezes - missed : freezes,
+    },
+  };
 }
 
 // 레슨이나 문제를 끝냈을 때. 처음 끝낸 것만 XP를 다 주고, 복습은 절반만 준다.
@@ -49,26 +76,45 @@ export function completeItem(
   };
 }
 
-// 오늘 학습하지 않았고 어제도 안 했으면 연속 기록은 끊긴 것으로 보여 준다.
+// 오늘 학습하지 않았어도, 빠진 날을 🧊로 메울 수 있으면 연속 기록이 살아 있다.
 export function currentStreak(progress: Progress, today: string): number {
-  const { lastDate, count } = progress.streak;
+  const { lastDate, count, freezes } = progress.streak;
   if (lastDate === null) return 0;
-  return daysBetween(lastDate, today) <= 1 ? count : 0;
+  const missed = daysBetween(lastDate, today) - 1;
+  return missed <= freezes ? count : 0;
 }
 
+const numberOr = (value: unknown, fallback: number): number =>
+  typeof value === "number" && Number.isFinite(value) ? value : fallback;
+
+const stringsOf = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+
+const stringOrNull = (value: unknown): string | null =>
+  typeof value === "string" ? value : null;
+
+// 예전 버전에서 저장한 기록(상점 정보 없음)도 그대로 읽는다.
 export function parseProgress(raw: string | null): Progress {
   if (!raw) return EMPTY_PROGRESS;
   try {
     const value = JSON.parse(raw);
+    const count = numberOr(value?.streak?.count, 0);
     return {
-      xp: Number.isFinite(value?.xp) ? value.xp : 0,
-      completed: Array.isArray(value?.completed)
-        ? value.completed.filter((item: unknown) => typeof item === "string")
-        : [],
+      xp: numberOr(value?.xp, 0),
+      completed: stringsOf(value?.completed),
       streak: {
-        count: Number.isFinite(value?.streak?.count) ? value.streak.count : 0,
-        lastDate:
-          typeof value?.streak?.lastDate === "string" ? value.streak.lastDate : null,
+        count,
+        lastDate: stringOrNull(value?.streak?.lastDate),
+        best: Math.max(count, numberOr(value?.streak?.best, 0)),
+        freezes: numberOr(value?.streak?.freezes, 0),
+      },
+      shop: {
+        spent: numberOr(value?.shop?.spent, 0),
+        owned: stringsOf(value?.shop?.owned),
+        equipped: {
+          hat: stringOrNull(value?.shop?.equipped?.hat),
+          wire: stringOrNull(value?.shop?.equipped?.wire),
+        },
       },
     };
   } catch {
