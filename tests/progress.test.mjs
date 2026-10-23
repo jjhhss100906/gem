@@ -54,6 +54,7 @@ test("restores only well-formed progress", () => {
       completed: ["a"],
       streak: { count: 2, lastDate: null, best: 2, freezes: 0 },
       shop: { spent: 0, owned: [], equipped: { hat: null, wire: null } },
+      attendance: { lastDate: null, count: 0, best: 0, total: 0 },
     },
   );
 });

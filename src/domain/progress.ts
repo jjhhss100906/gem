@@ -18,6 +18,14 @@ export interface Progress {
     owned: string[];
     equipped: { hat: string | null; wire: string | null };
   };
+  // 출석 체크 (공부와 상관없이 하루 한 번)
+  attendance: {
+    lastDate: string | null;
+    // 연속 출석일
+    count: number;
+    best: number;
+    total: number;
+  };
 }
 
 export const EMPTY_PROGRESS: Progress = {
@@ -25,10 +33,11 @@ export const EMPTY_PROGRESS: Progress = {
   completed: [],
   streak: { count: 0, lastDate: null, best: 0, freezes: 0 },
   shop: { spent: 0, owned: [], equipped: { hat: null, wire: null } },
+  attendance: { lastDate: null, count: 0, best: 0, total: 0 },
 };
 
 // 날짜 문자열 사이의 일 수 (b - a)
-const daysBetween = (a: string, b: string): number =>
+export const daysBetween = (a: string, b: string): number =>
   Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 
 export const toDateKey = (date: Date): string => {
@@ -115,6 +124,12 @@ export function parseProgress(raw: string | null): Progress {
           hat: stringOrNull(value?.shop?.equipped?.hat),
           wire: stringOrNull(value?.shop?.equipped?.wire),
         },
+      },
+      attendance: {
+        lastDate: stringOrNull(value?.attendance?.lastDate),
+        count: numberOr(value?.attendance?.count, 0),
+        best: numberOr(value?.attendance?.best, 0),
+        total: numberOr(value?.attendance?.total, 0),
       },
     };
   } catch {
