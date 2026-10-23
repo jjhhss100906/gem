@@ -5,6 +5,8 @@ import { DEVICE_SPECS, toTerminalRef } from "../../domain/devices.ts";
 import { describeTerminal, describeTerminalDetail } from "../../domain/labels.ts";
 import type { Problem, TerminalRef, Wire } from "../../domain/types.ts";
 import type { BoardSimulation } from "../../domain/boardSimulate.ts";
+import { WIRE_THEMES } from "../../domain/shop.ts";
+import { useProgress } from "../progress/useProgress";
 import DeviceFace from "./DeviceFace";
 import {
   ductY,
@@ -18,16 +20,6 @@ import {
 } from "./geometry.ts";
 import { wireKey } from "./wiring.ts";
 
-const WIRE_COLORS = [
-  "#2563eb",
-  "#dc2626",
-  "#16a34a",
-  "#9333ea",
-  "#ea580c",
-  "#0891b2",
-  "#be185d",
-  "#4d7c0f",
-];
 
 export interface TerminalHighlights {
   missing: ReadonlySet<TerminalRef>;
@@ -65,6 +57,9 @@ export default function WiringBoard({
   power = null,
 }: WiringBoardProps) {
   const { width, height } = getBoardSize(problem);
+  // 상점에서 산 전선 색을 장착했으면 그 색으로 그린다.
+  const { progress } = useProgress();
+  const wireColors = WIRE_THEMES[progress.shop.equipped.wire ?? "default"] ?? WIRE_THEMES.default;
   const points = getTerminalPoints(problem);
   const anchors = getTerminalAnchors(problem);
   const maxRow = Math.max(...problem.devices.map(({ position }) => position.row));
@@ -142,7 +137,7 @@ export default function WiringBoard({
             <path
               d={path}
               fill="none"
-              stroke={WIRE_COLORS[index % WIRE_COLORS.length]}
+              stroke={wireColors[index % wireColors.length]}
               strokeWidth={4.5}
               strokeLinecap="round"
               strokeLinejoin="round"
