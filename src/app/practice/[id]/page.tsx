@@ -6,6 +6,7 @@ import { LEVEL_LABELS } from "@/domain/labels.ts";
 import { findProblem, PROBLEMS } from "@/domain/problems/index.ts";
 import PracticeView from "@/features/board/PracticeView";
 import LadderSimulator from "@/features/ladder/LadderSimulator";
+import SchematicSimulator from "@/features/schematic/SchematicSimulator";
 
 export function generateStaticParams() {
   return PROBLEMS.map((problem) => ({ id: problem.id }));
@@ -62,11 +63,19 @@ async function PracticeContent({ params }: { params: PageProps<"/practice/[id]">
             결선하기 전에 버튼을 눌러 보며 회로가 어떻게 움직이는지 먼저 확인해 보세요.
           </p>
           <div>
-            <LadderSimulator
-              rungs={problem.ladder}
-              devices={problem.devices}
-              label={`${problem.title} 회로도`}
-            />
+            {problem.schematic ? (
+              <SchematicSimulator
+                schematic={problem.schematic}
+                devices={problem.devices}
+                label={`${problem.title} 회로도`}
+              />
+            ) : (
+              <LadderSimulator
+                rungs={problem.ladder ?? []}
+                devices={problem.devices}
+                label={`${problem.title} 회로도`}
+              />
+            )}
           </div>
         </section>
 
