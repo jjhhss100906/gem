@@ -5,6 +5,7 @@ export type MascotMood = "happy" | "cheer" | "sad";
 const ACCESSORY_PLACES: Record<string, { x: number; y: number; size: number }> = {
   "hat-glasses": { x: 50, y: 53, size: 26 },
   "hat-ribbon": { x: 74, y: 16, size: 24 },
+  "hat-medal": { x: 62, y: 74, size: 22 },
 };
 const DEFAULT_PLACE = { x: 60, y: 6, size: 32 };
 
