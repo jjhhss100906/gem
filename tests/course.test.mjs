@@ -30,7 +30,7 @@ for (const lesson of lessons) {
         assert.ok(question.choices.every(({ text, symbol }) => text || symbol));
         if (question.circuit) {
           const deviceIds = new Set(question.circuit.devices.map(({ id }) => id));
-          for (const rung of question.circuit.rungs) {
+          for (const rung of question.circuit.rungs ?? []) {
             for (const segment of rung.segments) {
               const elements =
                 segment.type === "parallel" ? segment.branches.flat() : [segment];

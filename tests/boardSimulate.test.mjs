@@ -71,7 +71,7 @@ const SCENARIOS = [
   [{ pressed: ["PB1", "PB2"] }],
 ];
 
-for (const problem of PROBLEMS) {
+for (const problem of PROBLEMS.filter(({ ladder }) => ladder)) {
   test(`board and ladder agree for the reference wiring of "${problem.id}"`, () => {
     const kinds = Object.fromEntries(problem.devices.map(({ id, kind }) => [id, kind]));
     const wires = chainWiring(problem.answerNets);

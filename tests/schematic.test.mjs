@@ -74,3 +74,21 @@ test("the same terminal drawn twice counts as one terminal", () => {
   const nets = answerNetsOf(schematic);
   assert.equal(nets.filter((net) => net.includes("EOCR.10")).length, 1);
 });
+
+test("problems drawn as schematics are valid and their answers come from the drawing", async () => {
+  const { PROBLEMS } = await import("../src/domain/problems/index.ts");
+  const { DEVICE_SPECS } = await import("../src/domain/devices.ts");
+  for (const problem of PROBLEMS.filter(({ schematic }) => schematic)) {
+    assert.deepEqual(schematicProblems(problem.schematic), [], problem.id);
+    assert.deepEqual(sorted(problem.answerNets), sorted(answerNetsOf(problem.schematic)));
+    // 회로도에 나온 단자는 모두 제어판 기구에 있어야 한다.
+    const kinds = Object.fromEntries(problem.devices.map(({ id, kind }) => [id, kind]));
+    for (const part of problem.schematic.parts) {
+      const spec = DEVICE_SPECS[kinds[part.ref]];
+      assert.ok(spec, `${problem.id}: ${part.ref} 기구 없음`);
+      for (const pin of part.pins) {
+        assert.ok(spec.terminals.some((terminal) => terminal.pin === pin), `${problem.id}: ${part.ref}.${pin}`);
+      }
+    }
+  }
+});

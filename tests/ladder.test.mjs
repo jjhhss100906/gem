@@ -12,7 +12,7 @@ const ladderElements = (rungs) =>
   );
 
 test("every ladder element refers to a device on the board", () => {
-  for (const item of PROBLEMS) {
+  for (const item of PROBLEMS.filter(({ ladder }) => ladder)) {
     const deviceIds = new Set(item.devices.map(({ id }) => id));
     for (const element of ladderElements(item.ladder)) {
       assert.ok(deviceIds.has(element.ref), `${item.id}: ${element.ref}`);
