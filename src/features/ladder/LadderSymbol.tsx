@@ -18,6 +18,7 @@ const LAMP_COLORS: Record<string, string> = {
   R: "#ef4444",
   G: "#22c55e",
   Y: "#facc15",
+  W: "#f1f5f9",
 };
 
 export const lampColor = (label: string): string => LAMP_COLORS[label[0]] ?? "#fbbf24";

@@ -11,6 +11,11 @@ const ACCENTS: Record<DeviceKind, string> = {
   MC: "#0f766e",
   RELAY: "#0369a1",
   TIMER: "#ea580c",
+  FR: "#db2777",
+  FLS: "#0284c7",
+  SS: "#475569",
+  LS: "#65a30d",
+  BZ: "#b45309",
   PB_NO: "#16a34a",
   PB_NC: "#dc2626",
   LAMP: "#ca8a04",
@@ -47,6 +52,11 @@ function DeviceIcon({ device, x, y, isOn }: { device: DeviceInstance; x: number;
     MC: "MC",
     RELAY: "X",
     TIMER: "⏱",
+    FR: "FR",
+    FLS: "💧",
+    SS: "A/M",
+    LS: "LS",
+    BZ: "🔔",
   };
   return (
     <g aria-hidden>
