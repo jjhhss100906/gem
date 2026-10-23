@@ -165,3 +165,17 @@ function currentPathTerminals(
   }
   return alive;
 }
+
+// 회로도에 그린 접점(기구 ID + 두 단자)이 지금 붙어 있는지. 기구 안에 그런 접점이 없으면 null.
+export function isPartClosed(
+  device: DeviceInstance,
+  pins: readonly [string, string],
+  inputs: SimulationInputs,
+  energized: ReadonlySet<string>,
+): boolean | null {
+  const contact = DEVICE_INTERNALS[device.kind].contacts.find(
+    ({ pins: [x, y] }) =>
+      (x === pins[0] && y === pins[1]) || (x === pins[1] && y === pins[0]),
+  );
+  return contact ? isContactClosed(device, contact, inputs, energized) : null;
+}
