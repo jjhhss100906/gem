@@ -135,6 +135,12 @@ function ShopCard({
         🔒 🔥 {item.requiresBestStreak}일 연속 학습 필요
       </p>
     );
+  } else if (blocker === "attendance") {
+    action = (
+      <p className="rounded-xl bg-emerald-50 py-2 text-center text-xs font-bold text-emerald-700">
+        📅 {item.attendanceDays}일 연속 출석 보상
+      </p>
+    );
   } else if (blocker === "max") {
     action = (
       <p className="rounded-xl bg-sky-50 py-2 text-center text-xs font-bold text-sky-700">가득 찼어요</p>
