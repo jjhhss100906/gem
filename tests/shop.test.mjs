@@ -62,3 +62,9 @@ test("streak freezes stack up to the limit", () => {
   assert.equal(buyBlocker(progress, freeze), "max");
   assert.equal(balanceOf(progress), 1000 - MAX_FREEZES * freeze.price);
 });
+
+test("attendance rewards cannot be bought", () => {
+  const medal = findShopItem("hat-medal");
+  assert.equal(buyBlocker(withXp(1000, 30), medal), "attendance");
+  assert.equal(buyItem(withXp(1000, 30), medal).shop.owned.length, 0);
+});
