@@ -1,6 +1,6 @@
 import { DEVICE_INTERNALS, type InternalContact } from "./deviceInternals.ts";
 import { toTerminalRef } from "./devices.ts";
-import type { SimulationInputs } from "./simulate.ts";
+import { DEFAULT_SELECTOR, type SimulationInputs } from "./simulate.ts";
 import type { DeviceInstance, Problem, TerminalRef, Wire } from "./types.ts";
 import { UnionFind } from "./unionFind.ts";
 
@@ -21,13 +21,20 @@ function isContactClosed(
   inputs: SimulationInputs,
   energized: ReadonlySet<string>,
 ): boolean {
+  if (contact.selector) {
+    return (inputs.selectors?.[device.id] ?? DEFAULT_SELECTOR) === contact.selector;
+  }
   let actuated: boolean;
-  if (device.kind === "PB_NO" || device.kind === "PB_NC") {
+  if (device.kind === "PB_NO" || device.kind === "PB_NC" || device.kind === "LS") {
     actuated = inputs.pressed.has(device.id);
   } else if (device.kind === "EOCR") {
     actuated = inputs.tripped.has(device.id);
   } else if (contact.timed) {
     actuated = energized.has(device.id) && inputs.timersDone.has(device.id);
+  } else if (contact.flicker) {
+    actuated = energized.has(device.id) && (inputs.flickerOn ?? false);
+  } else if (contact.level) {
+    actuated = energized.has(device.id) && (inputs.levels?.has(device.id) ?? false);
   } else {
     actuated = energized.has(device.id);
   }

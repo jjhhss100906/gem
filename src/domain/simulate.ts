@@ -8,7 +8,16 @@ export interface SimulationInputs {
   tripped: ReadonlySet<string>;
   // 설정 시간이 지난 타이머 ID
   timersDone: ReadonlySet<string>;
+  // 셀렉터 스위치 손잡이 위치 (없으면 수동 M)
+  selectors?: Readonly<Record<string, "A" | "M">>;
+  // 수위를 감지한 플로트리스 스위치 ID
+  levels?: ReadonlySet<string>;
+  // 플리커 릴레이가 지금 '붙은' 박자인지 (켜져 있는 동안 번갈아 바뀐다)
+  flickerOn?: boolean;
 }
+
+// 셀렉터 손잡이 기본 위치
+export const DEFAULT_SELECTOR = "M";
 
 export type DeviceKinds = Readonly<Record<string, DeviceKind>>;
 
