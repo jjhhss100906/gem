@@ -30,7 +30,7 @@ async function PracticeContent({ params }: { params: PageProps<"/practice/[id]">
   const next = PROBLEMS[index + 1];
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
+    <main className="mx-auto w-full max-w-[1400px] space-y-6 px-4 py-8">
       <div>
         <Link href="/practice" className="text-sm text-blue-600 hover:underline">
           ← 문제 목록
@@ -54,34 +54,37 @@ async function PracticeContent({ params }: { params: PageProps<"/practice/[id]">
         </div>
       </div>
 
-      <section className="space-y-2">
-        <h2 className="text-lg font-semibold">회로도 · 동작 체험</h2>
-        <p className="text-sm text-slate-600">
-          결선하기 전에 버튼을 눌러 보며 회로가 어떻게 움직이는지 먼저 확인해 보세요.
-        </p>
-        <div className="max-w-3xl">
-          <LadderSimulator
-            rungs={problem.ladder}
-            devices={problem.devices}
-            label={`${problem.title} 회로도`}
-          />
-        </div>
-      </section>
+      {/* 넓은 화면에서는 회로도를 왼쪽에 고정하고, 오른쪽 제어판에 이으면서 계속 볼 수 있게 한다. */}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
+        <section className="space-y-2 lg:sticky lg:top-20">
+          <h2 className="text-lg font-semibold">회로도 · 동작 체험</h2>
+          <p className="text-sm text-slate-600">
+            결선하기 전에 버튼을 눌러 보며 회로가 어떻게 움직이는지 먼저 확인해 보세요.
+          </p>
+          <div>
+            <LadderSimulator
+              rungs={problem.ladder}
+              devices={problem.devices}
+              label={`${problem.title} 회로도`}
+            />
+          </div>
+        </section>
 
-      <section className="space-y-2">
-        <h2 className="text-lg font-semibold">제어판 결선</h2>
-        <details className="rounded-lg border border-slate-200 bg-white p-4 text-sm" open={problem.level === 1}>
-          <summary className="cursor-pointer font-medium">처음이라면? 이렇게 풀어요</summary>
-          <ol className="mt-2 list-decimal space-y-1 pl-5 text-slate-700">
-            <li>위 회로도에서 버튼을 눌러 보며 어떻게 움직이는 회로인지 먼저 봐요.</li>
-            <li>회로도의 맨 왼쪽(R)부터 기호를 하나씩 따라가며, 기호와 기호 사이마다 전선을 하나씩 이어요.</li>
-            <li>단자에 마우스를 올리면 무슨 단자인지 설명이 나와요.</li>
-            <li>단자 두 개를 차례로 클릭하면 전선이 이어지고, 전선을 클릭하면 지워져요.</li>
-            <li>막히면 <strong>힌트 보기</strong>, 다 이었으면 <strong>채점하기</strong>를 눌러요.</li>
-          </ol>
-        </details>
-        <PracticeView problem={problem} />
-      </section>
+        <section className="space-y-2">
+          <h2 className="text-lg font-semibold">제어판 결선</h2>
+          <details className="rounded-lg border border-slate-200 bg-white p-4 text-sm" open={problem.level === 1}>
+            <summary className="cursor-pointer font-medium">처음이라면? 이렇게 풀어요</summary>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-slate-700">
+              <li>회로도에서 버튼을 눌러 보며 어떻게 움직이는 회로인지 먼저 봐요.</li>
+              <li>회로도의 맨 왼쪽(R)부터 기호를 하나씩 따라가며, 기호와 기호 사이마다 전선을 하나씩 이어요.</li>
+              <li>단자에 마우스를 올리면 무슨 단자인지 설명이 나와요.</li>
+              <li>단자 두 개를 차례로 클릭하면 전선이 이어지고, 전선을 클릭하면 지워져요.</li>
+              <li>막히면 <strong>힌트 보기</strong>, 다 이었으면 <strong>채점하기</strong>를 눌러요.</li>
+            </ol>
+          </details>
+          <PracticeView problem={problem} />
+        </section>
+      </div>
 
       <nav className="flex justify-between gap-4 border-t border-slate-200 pt-6 text-sm">
         {previous ? (
