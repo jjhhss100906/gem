@@ -26,6 +26,8 @@ export interface Progress {
     best: number;
     total: number;
   };
+  // 오늘 이미 복습해서 ⚡를 받은 레슨 · 문제 (날짜가 바뀌면 비운다)
+  reviews: { date: string | null; ids: string[] };
 }
 
 export const EMPTY_PROGRESS: Progress = {
@@ -34,7 +36,11 @@ export const EMPTY_PROGRESS: Progress = {
   streak: { count: 0, lastDate: null, best: 0, freezes: 0 },
   shop: { spent: 0, owned: [], equipped: { hat: null, wire: null } },
   attendance: { lastDate: null, count: 0, best: 0, total: 0 },
+  reviews: { date: null, ids: [] },
 };
+
+// 복습으로 받는 ⚡. 같은 칸은 하루 한 번만 받아서 쉬운 레슨만 반복해 ⚡를 쌓을 수 없다.
+export const REVIEW_XP = 2;
 
 // 날짜 문자열 사이의 일 수 (b - a)
 export const daysBetween = (a: string, b: string): number =>
@@ -69,7 +75,19 @@ export function recordStudy(progress: Progress, today: string): Progress {
   };
 }
 
-// 레슨이나 문제를 끝냈을 때. 처음 끝낸 것만 XP를 다 주고, 복습은 절반만 준다.
+// 이번에 끝내면 받을 ⚡. 처음이면 전부, 복습이면 그날 처음 복습할 때만 조금.
+export function xpForCompletion(
+  progress: Progress,
+  itemId: string,
+  xp: number,
+  today: string,
+): number {
+  if (!progress.completed.includes(itemId)) return xp;
+  const reviewedToday = progress.reviews.date === today && progress.reviews.ids.includes(itemId);
+  return reviewedToday ? 0 : REVIEW_XP;
+}
+
+// 레슨이나 문제를 끝냈을 때 기록한다.
 export function completeItem(
   progress: Progress,
   itemId: string,
@@ -77,11 +95,16 @@ export function completeItem(
   today: string,
 ): Progress {
   const isFirst = !progress.completed.includes(itemId);
+  const gained = xpForCompletion(progress, itemId, xp, today);
   const studied = recordStudy(progress, today);
+  const todaysReviews = studied.reviews.date === today ? studied.reviews.ids : [];
   return {
     ...studied,
-    xp: studied.xp + (isFirst ? xp : Math.ceil(xp / 2)),
+    xp: studied.xp + gained,
     completed: isFirst ? [...studied.completed, itemId] : studied.completed,
+    reviews: isFirst
+      ? studied.reviews
+      : { date: today, ids: [...new Set([...todaysReviews, itemId])] },
   };
 }
 
@@ -130,6 +153,10 @@ export function parseProgress(raw: string | null): Progress {
         count: numberOr(value?.attendance?.count, 0),
         best: numberOr(value?.attendance?.best, 0),
         total: numberOr(value?.attendance?.total, 0),
+      },
+      reviews: {
+        date: stringOrNull(value?.reviews?.date),
+        ids: stringsOf(value?.reviews?.ids),
       },
     };
   } catch {
