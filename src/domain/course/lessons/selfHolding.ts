@@ -41,9 +41,9 @@ export const selfHoldingLesson: Lesson = {
     {
       type: "terminal",
       prompt: "자기유지에 주로 쓰는 MC a접점 단자를 골라 보세요.",
-      device: "MC",
-      answer: ["13", "14"],
-      explain: "자기유지에는 보통 13-14를 쓰고, 43-44는 표시등에 써요.",
+      device: "MC12",
+      answer: ["4", "10"],
+      explain: "12핀 MC의 a접점은 4-10 하나뿐이라 자기유지에 써요. 표시등은 MC 코일과 나란히 달거나 릴레이 접점으로 켜요.",
     },
   ],
 };

@@ -8,13 +8,13 @@ export const pathLesson: Lesson = {
   questions: [
     {
       type: "choice",
-      prompt: "회로도에서 맨 왼쪽 세로선은 전원의 어느 쪽일까요?",
+      prompt: "공개문제 회로도에서 맨 위 가로선은 전원의 어느 쪽일까요?",
       choices: [
         { id: "R", text: "R" },
         { id: "T", text: "T" },
       ],
       answer: "R",
-      explain: "왼쪽이 R, 오른쪽이 T예요. 전기가 R에서 출발해 T로 간다고 생각하면 쉬워요.",
+      explain: "위가 R, 아래가 T예요. 전기가 위(R)에서 출발해 아래(T)로 간다고 생각하면 쉬워요.",
     },
     {
       type: "choice",

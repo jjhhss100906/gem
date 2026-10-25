@@ -16,7 +16,7 @@ export const eocrActionLesson: Lesson = {
         { id: "none", text: "아무 변화가 없다" },
       ],
       answer: "trip",
-      explain: "트립되면 95-96이 떨어져 MC로 가는 길이 끊기고, 97-98이 붙어 YL이 켜져요.",
+      explain: "트립되면 10-4가 떨어져 MC로 가는 길이 끊기고, 10-5가 붙어 YL이 켜져요.",
     },
     {
       type: "choice",
@@ -31,14 +31,14 @@ export const eocrActionLesson: Lesson = {
     },
     {
       type: "choice",
-      prompt: "EOCR 97-98에는 보통 무엇을 이을까요?",
+      prompt: "EOCR 10-5에는 보통 무엇을 이을까요?",
       choices: [
         { id: "yl", text: "경보 표시등 YL" },
         { id: "coil", text: "MC 코일" },
         { id: "pb", text: "기동 버튼 PB1" },
       ],
       answer: "yl",
-      explain: "97-98은 트립되면 붙는 접점이라 경보를 알리는 YL에 써요.",
+      explain: "10-5는 트립되면 붙는 접점이라 경보를 알리는 YL이나 BZ에 써요.",
     },
   ],
 };
