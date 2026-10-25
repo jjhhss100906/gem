@@ -119,3 +119,16 @@ test("public 08: manual runs both MCs until the timer ends", async () => {
   assert.deepEqual(runPublic(p, [{ pressed: ["PB1"] }, {}, { timersDone: ["T"] }]), ["T"]);
   assert.deepEqual(runPublic(p, [{ tripped: ["EOCR"] }]), ["BZ"]);
 });
+
+test("public 09: X runs MC1, timer adds MC2, trip alternates YL and BZ", async () => {
+  const p = await load(9);
+  assert.deepEqual(schematicProblems(p.schematic), []);
+  assert.deepEqual(runPublic(p, [{ pressed: ["PB1"] }, {}]), ["MC1", "RL", "T", "X"]);
+  assert.deepEqual(
+    runPublic(p, [{ pressed: ["PB1"] }, {}, { timersDone: ["T"] }]),
+    ["GL", "MC1", "MC2", "RL", "T", "X"],
+  );
+  assert.deepEqual(runPublic(p, [{ selectors: { SS: "A" }, levels: ["FLS"] }]), ["FLS", "MC1", "RL"]);
+  assert.deepEqual(runPublic(p, [{ tripped: ["EOCR"] }]), ["BZ", "FR"]);
+  assert.deepEqual(runPublic(p, [{ tripped: ["EOCR"], flickerOn: true }]), ["FR", "YL"]);
+});
