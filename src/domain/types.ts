@@ -73,4 +73,6 @@ export interface Problem {
   answerNets: TerminalRef[][];
   // 시험지형 세로 회로도. 정답 결선은 여기서 계산한다.
   schematic: Schematic;
+  // 공개문제 그림을 옮길 때 확실하지 않았던 부분 (있으면 화면에 확인 필요로 표시)
+  uncertain?: string;
 }

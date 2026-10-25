@@ -42,6 +42,12 @@ async function PracticeContent({ params }: { params: PageProps<"/practice/[id]">
         </p>
         <h1 className="mt-1 text-2xl font-bold">{problem.title}</h1>
         <p className="mt-1 text-slate-600">{problem.description}</p>
+        {problem.uncertain && (
+          <p className="mt-3 rounded-xl border-2 border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+            ⚠ <strong>그림 판독 확인 필요</strong>: {problem.uncertain} 시험지 그림과 다르면
+            알려 주세요.
+          </p>
+        )}
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
           <span className="text-slate-500">나오는 기구:</span>
           {kinds.map((kind) => (
