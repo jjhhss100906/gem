@@ -42,3 +42,61 @@ test("public 01: auto, manual and trip behave as described", async () => {
   assert.deepEqual(runPublic(p, [{ tripped: ["EOCR"] }]), ["BZ", "FR"]);
   assert.deepEqual(runPublic(p, [{ tripped: ["EOCR"], flickerOn: true }]), ["FR", "YL"]);
 });
+
+const load = async (n) => {
+  const module = await import(`../src/domain/problems/public/p0${n}.ts`);
+  return Object.values(module)[0];
+};
+
+test("public 02: X · T, then FR alternates MC1 and MC2", async () => {
+  const p = await load(2);
+  assert.deepEqual(schematicProblems(p.schematic), []);
+  assert.deepEqual(runPublic(p, [{ pressed: ["PB1"] }, {}]), ["T", "X"]);
+  const later = [{ pressed: ["PB1"] }, {}, { timersDone: ["T"] }];
+  assert.deepEqual(runPublic(p, later), ["FR", "MC1", "RL", "T", "X"]);
+  assert.deepEqual(
+    runPublic(p, [...later, { timersDone: ["T"], flickerOn: true }]),
+    ["FR", "GL", "MC2", "T", "X"],
+  );
+  assert.deepEqual(runPublic(p, [{ tripped: ["EOCR"] }]), ["BZ", "YL"]);
+});
+
+test("public 03: timer turns X on, then FR contacts pick MC1 or MC2", async () => {
+  const p = await load(3);
+  assert.deepEqual(schematicProblems(p.schematic), []);
+  assert.deepEqual(runPublic(p, [{ pressed: ["PB1"] }, {}]), ["T"]);
+  assert.deepEqual(
+    runPublic(p, [{ pressed: ["PB1"] }, {}, { timersDone: ["T"] }]),
+    ["MC1", "RL", "T", "X"],
+  );
+  assert.deepEqual(runPublic(p, [{ selectors: { SS: "A" }, levels: ["FLS"] }]), ["FLS", "FR"]);
+});
+
+test("public 04: X 1-3 feeds MC1 through FR b and MC2 through T b", async () => {
+  const p = await load(4);
+  assert.deepEqual(schematicProblems(p.schematic), []);
+  assert.deepEqual(runPublic(p, [{ pressed: ["PB1"] }, {}]), ["FR", "MC1", "RL", "X"]);
+  assert.deepEqual(
+    runPublic(p, [{ pressed: ["PB1"] }, { flickerOn: true }]),
+    ["FR", "GL", "MC2", "T", "X"],
+  );
+});
+
+test("public 05: FR alternates while timing, then MC2 keeps running", async () => {
+  const p = await load(5);
+  assert.deepEqual(schematicProblems(p.schematic), []);
+  assert.deepEqual(runPublic(p, [{ pressed: ["PB1"] }, {}]), ["FR", "MC1", "RL", "T", "X"]);
+  assert.deepEqual(
+    runPublic(p, [{ pressed: ["PB1"] }, {}, { timersDone: ["T"] }]),
+    ["GL", "MC1", "MC2", "RL", "T", "X"],
+  );
+});
+
+test("public 06: drawing is consistent", async () => {
+  const p = await load(6);
+  assert.deepEqual(schematicProblems(p.schematic), []);
+  assert.deepEqual(
+    runPublic(p, [{ selectors: { SS: "A" }, levels: ["FLS"] }]),
+    ["FLS", "GL", "MC1", "RL", "X"],
+  );
+});
