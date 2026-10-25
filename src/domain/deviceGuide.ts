@@ -8,7 +8,7 @@ export interface DeviceGuide {
   summary: string;
   // 조금 더 자세한 설명 (문단 단위)
   details: string[];
-  // 단자 묶음별 역할 (예: "A1 - A2": "코일")
+  // 단자 묶음별 역할 (예: "6 - 12": "코일")
   terminalGroups: { pins: string; role: string }[];
   // 외우기 쉬운 요령
   tip?: string;
@@ -26,36 +26,6 @@ export const DEVICE_GUIDES: Record<DeviceKind, DeviceGuide> = {
       { pins: "R", role: "회로도 왼쪽 선 (출발)" },
       { pins: "T", role: "회로도 오른쪽 선 (도착)" },
     ],
-  },
-  EOCR: {
-    shortName: "과전류 보호 장치",
-    summary: "전류가 너무 많이 흐르면 회로를 끊어 주는 보호 장치예요.",
-    details: [
-      "평소에는 95-96이 붙어 있어서 전기가 그냥 지나가요.",
-      "모터에 과전류가 흐르면 '트립'되면서 95-96이 떨어지고(회로 차단), 97-98이 붙어요(경보등 켜기).",
-      "그래서 보통 R 바로 다음에 95-96을 넣고, 97-98에는 경보 램프(YL)를 연결해요.",
-    ],
-    terminalGroups: [
-      { pins: "95 - 96", role: "평소 붙어 있음 (b접점)" },
-      { pins: "97 - 98", role: "평소 떨어져 있음 (a접점)" },
-    ],
-    tip: "95-96은 '평소 ON', 97-98은 '트립되면 ON'으로 외우세요.",
-  },
-  MC: {
-    shortName: "전자접촉기",
-    summary: "전자석으로 움직이는 큰 스위치예요. 코일에 전기가 들어가면 접점이 모두 바뀌어요.",
-    details: [
-      "A1-A2는 코일이에요. 여기에 전기가 들어가면 MC가 '동작'해요.",
-      "MC가 동작하면 a접점(13-14, 43-44)은 붙고, b접점(21-22)은 떨어져요.",
-      "회로도에서 이름이 MC인 접점은 전부 MC 코일이 켜지느냐에 따라 함께 바뀌어요.",
-    ],
-    terminalGroups: [
-      { pins: "A1 - A2", role: "코일 (전기가 들어가면 동작)" },
-      { pins: "13 - 14", role: "a접점 (동작하면 붙음)" },
-      { pins: "43 - 44", role: "a접점 (동작하면 붙음)" },
-      { pins: "21 - 22", role: "b접점 (동작하면 떨어짐)" },
-    ],
-    tip: "번호 끝자리가 3-4면 a접점, 1-2면 b접점이에요.",
   },
   RELAY: {
     shortName: "릴레이",
@@ -90,7 +60,7 @@ export const DEVICE_GUIDES: Record<DeviceKind, DeviceGuide> = {
     ],
     tip: "제품마다 핀 번호가 다를 수 있으니 시험지의 기구 내부 결선도를 꼭 확인하세요.",
   },
-  MC12: {
+  MC: {
     shortName: "전자접촉기 (12핀)",
     summary: "전자석으로 움직이는 큰 스위치예요. 코일에 전기가 들어가면 접점이 모두 바뀌어요.",
     details: [
@@ -107,7 +77,7 @@ export const DEVICE_GUIDES: Record<DeviceKind, DeviceGuide> = {
     ],
     tip: "윗줄 번호 + 6 = 아랫줄 번호예요. 4-10, 5-11, 6-12처럼 위아래로 짝이에요.",
   },
-  EOCR12: {
+  EOCR: {
     shortName: "과전류 보호 장치 (12핀)",
     summary: "전류가 너무 많이 흐르면 회로를 끊어 주는 보호 장치예요.",
     details: [
