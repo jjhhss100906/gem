@@ -188,3 +188,17 @@ test("public 14: MC1 needs both LS, MC2 needs either", async () => {
   assert.deepEqual(runPublic(p, [{ pressed: ["LS1", "PB1"] }, { pressed: ["LS1"] }]), ["WL", "X1"]);
   assert.deepEqual(runPublic(p, [{ pressed: ["LS2", "PB2"] }, { pressed: ["LS2"] }]), ["GL", "MC2", "T2", "X2"]);
 });
+
+test("public 15: MC1 needs either LS, MC2 needs both", async () => {
+  const p = await load(15);
+  assert.deepEqual(schematicProblems(p.schematic), []);
+  assert.deepEqual(runPublic(p, [{}]), ["WL"]);
+  const one = [{ pressed: ["LS1", "PB1"] }, { pressed: ["LS1"] }];
+  assert.deepEqual(runPublic(p, one), ["MC1", "RL", "T1", "X1"]);
+  assert.deepEqual(runPublic(p, [...one, { pressed: ["LS1"], timersDone: ["T1"] }]), ["WL", "X1"]);
+  assert.deepEqual(runPublic(p, [{ pressed: ["LS1", "PB2"] }, { pressed: ["LS1"] }]), ["WL", "X1"]);
+  assert.deepEqual(
+    runPublic(p, [{ pressed: ["LS1", "LS2", "PB2"] }, { pressed: ["LS1", "LS2"] }]),
+    ["GL", "MC2", "T2", "X1", "X2"],
+  );
+});
