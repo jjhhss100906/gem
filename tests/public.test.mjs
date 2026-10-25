@@ -44,8 +44,8 @@ test("public 01: auto, manual and trip behave as described", async () => {
 });
 
 const load = async (n) => {
-  const module = await import(`../src/domain/problems/public/p0${n}.ts`);
-  return Object.values(module)[0];
+  const loaded = await import(`../src/domain/problems/public/p0${n}.ts`);
+  return Object.values(loaded)[0];
 };
 
 test("public 02: X · T, then FR alternates MC1 and MC2", async () => {
