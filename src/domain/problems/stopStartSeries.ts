@@ -1,7 +1,8 @@
-import type { Problem } from "../types.ts";
+import { a, b, lamp, rails } from "../schematic/draw.ts";
+import { fromSchematic } from "./define.ts";
 
 // 입문: b접점(정지)과 a접점(기동)을 한 줄로
-export const stopStartSeriesProblem: Problem = {
+export const stopStartSeriesProblem = fromSchematic({
   id: "stop-start-series",
   level: 1,
   title: "정지 버튼과 기동 버튼 함께 쓰기",
@@ -13,20 +14,16 @@ export const stopStartSeriesProblem: Problem = {
     { id: "PB1", kind: "PB_NO", label: "PB1 (기동)", position: { col: 2, row: 0 } },
     { id: "RL", kind: "LAMP", label: "RL", position: { col: 3, row: 0 } },
   ],
-  answerNets: [
-    ["POWER.R", "PB0.1"],
-    ["PB0.2", "PB1.1"],
-    ["PB1.2", "RL.X1"],
-    ["RL.X2", "POWER.T"],
-  ],
-  ladder: [
-    {
-      note: "정지 + 기동",
-      segments: [
-        { type: "contact", ref: "PB0", normally: "NC", label: "PB0" },
-        { type: "contact", ref: "PB1", normally: "NO", label: "PB1" },
-        { type: "lamp", ref: "RL", label: "RL" },
-      ],
-    },
-  ],
-};
+  schematic: {
+    width: 2,
+    height: 6,
+    parts: [
+      b("PB0", ["1", "2"], 1, 0),
+      a("PB1", ["1", "2"], 1, 2),
+      lamp("RL", ["X1", "X2"], 1, 4),
+    ],
+    wires: [
+      ...rails(2, 6),
+    ],
+  },
+});
