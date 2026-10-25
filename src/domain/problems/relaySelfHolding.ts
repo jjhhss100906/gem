@@ -1,7 +1,8 @@
-import type { Problem } from "../types.ts";
+import { a, b, coil, h, lamp, rails, v } from "../schematic/draw.ts";
+import { fromSchematic } from "./define.ts";
 
 // 기본: 릴레이로 자기유지 (1-3 자기유지, 8-6 표시등)
-export const relaySelfHoldingProblem: Problem = {
+export const relaySelfHoldingProblem = fromSchematic({
   id: "relay-self-holding",
   level: 2,
   title: "릴레이 자기유지",
@@ -14,34 +15,23 @@ export const relaySelfHoldingProblem: Problem = {
     { id: "X", kind: "RELAY", label: "X (릴레이)", position: { col: 0, row: 1 } },
     { id: "RL", kind: "LAMP", label: "RL", position: { col: 1, row: 1 } },
   ],
-  answerNets: [
-    ["POWER.R", "PB0.1", "X.8"],
-    ["PB0.2", "PB1.1", "X.1"],
-    ["PB1.2", "X.3", "X.2"],
-    ["X.6", "RL.X1"],
-    ["POWER.T", "X.7", "RL.X2"],
-  ],
-  ladder: [
-    {
-      note: "기동 · 자기유지",
-      segments: [
-        { type: "contact", ref: "PB0", normally: "NC", label: "PB0" },
-        {
-          type: "parallel",
-          branches: [
-            [{ type: "contact", ref: "PB1", normally: "NO", label: "PB1" }],
-            [{ type: "contact", ref: "X", normally: "NO", label: "X" }],
-          ],
-        },
-        { type: "coil", ref: "X", label: "X" },
-      ],
-    },
-    {
-      note: "운전 표시",
-      segments: [
-        { type: "contact", ref: "X", normally: "NO", label: "X" },
-        { type: "lamp", ref: "RL", label: "RL" },
-      ],
-    },
-  ],
-};
+  schematic: {
+    width: 6,
+    height: 8,
+    parts: [
+      b("PB0", ["1", "2"], 1, 0),
+      a("PB1", ["1", "2"], 1, 2),
+      a("X", ["1", "3"], 3, 2),
+      coil("X", ["2", "7"], 1, 6),
+      a("X", ["8", "6"], 5, 0),
+      lamp("RL", ["X1", "X2"], 5, 6),
+    ],
+    wires: [
+      ...rails(6, 8),
+      h(2, 1, 3),
+      h(4, 1, 3),
+      v(1, 4, 6),
+      v(5, 2, 6),
+    ],
+  },
+});
