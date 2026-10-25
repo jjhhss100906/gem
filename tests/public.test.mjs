@@ -100,3 +100,14 @@ test("public 06: drawing is consistent", async () => {
     ["FLS", "GL", "MC1", "RL", "X"],
   );
 });
+
+test("public 07: FR picks the timer path, then T switches MC1 to MC2", async () => {
+  const p = await load(7);
+  assert.deepEqual(schematicProblems(p.schematic), []);
+  assert.deepEqual(runPublic(p, [{ pressed: ["PB1"] }, {}]), ["FR", "MC1", "RL", "T", "X"]);
+  assert.deepEqual(
+    runPublic(p, [{ pressed: ["PB1"] }, {}, { timersDone: ["T"] }]),
+    ["FR", "GL", "MC2", "T", "X"],
+  );
+  assert.deepEqual(runPublic(p, [{ tripped: ["EOCR"] }]), ["BZ", "YL"]);
+});
