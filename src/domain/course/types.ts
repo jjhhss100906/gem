@@ -1,5 +1,5 @@
 import type { Schematic } from "../schematic/types.ts";
-import type { DeviceKind, LadderElement, LadderRung } from "../types.ts";
+import type { DeviceKind, LadderElement } from "../types.ts";
 
 export interface Choice {
   id: string;
@@ -11,9 +11,7 @@ export interface Choice {
 // 문제에 붙여 직접 눌러 볼 수 있게 하는 작은 회로
 export interface QuizCircuit {
   devices: { id: string; kind: DeviceKind; label: string }[];
-  // 옛 가로형 회로도 또는 시험지형 세로 회로도 중 하나
-  rungs?: LadderRung[];
-  schematic?: Schematic;
+  schematic: Schematic;
 }
 
 export type Question =

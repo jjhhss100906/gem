@@ -16,7 +16,6 @@ import {
   startSession,
 } from "../../domain/course/session.ts";
 import type { Lesson, Question } from "../../domain/course/types.ts";
-import LadderSimulator from "../ladder/LadderSimulator";
 import SchematicSimulator from "../schematic/SchematicSimulator";
 import { useProgress } from "../progress/useProgress";
 import MyMascot from "../shell/MyMascot";
@@ -172,16 +171,9 @@ function QuestionBody({
           <SymbolIcon element={question.symbol} className="h-24 w-40" />
         </div>
       )}
-      {question.circuit?.schematic && (
+      {question.circuit && (
         <SchematicSimulator
           schematic={question.circuit.schematic}
-          devices={question.circuit.devices}
-          label="문제 회로도"
-        />
-      )}
-      {question.circuit?.rungs && !question.circuit.schematic && (
-        <LadderSimulator
-          rungs={question.circuit.rungs}
           devices={question.circuit.devices}
           label="문제 회로도"
         />
