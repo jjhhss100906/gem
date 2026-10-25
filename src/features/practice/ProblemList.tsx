@@ -7,7 +7,7 @@ import { PROBLEMS } from "../../domain/problems/index.ts";
 import type { ProblemLevel } from "../../domain/types.ts";
 import { useProgress } from "../progress/useProgress";
 
-const LEVELS: ProblemLevel[] = [1, 2, 3];
+const LEVELS: ProblemLevel[] = [1, 2, 3, 4];
 
 export default function ProblemList() {
   const { isCompleted, progress } = useProgress();

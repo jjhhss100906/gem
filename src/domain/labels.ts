@@ -22,4 +22,5 @@ export const LEVEL_LABELS: Record<ProblemLevel, string> = {
   1: "입문",
   2: "기본",
   3: "시험형",
+  4: "공개문제",
 };

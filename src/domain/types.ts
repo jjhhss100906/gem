@@ -60,8 +60,8 @@ export type LadderElement =
   | { type: "coil"; ref: string; label: string }
   | { type: "lamp"; ref: string; label: string };
 
-// 문제 단계: 1 입문, 2 기본, 3 시험형
-export type ProblemLevel = 1 | 2 | 3;
+// 문제 단계: 1 입문, 2 기본, 3 시험형, 4 전기기능사 실기 공개문제
+export type ProblemLevel = 1 | 2 | 3 | 4;
 
 export interface Problem {
   id: string;
