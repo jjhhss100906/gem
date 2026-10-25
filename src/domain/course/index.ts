@@ -15,6 +15,7 @@ import { timerLesson } from "./lessons/timer.ts";
 import { timerActionLesson } from "./lessons/timerAction.ts";
 import { timerCircuitsLesson } from "./lessons/timerCircuits.ts";
 import { wiringRulesLesson } from "./lessons/wiringRules.ts";
+import { PUBLIC_PROBLEMS } from "../problems/public/index.ts";
 import type { Lesson, PathItem, Unit } from "./types.ts";
 
 // 레슨 하나를 끝냈을 때 받는 XP
@@ -113,6 +114,14 @@ export const COURSE: Unit[] = [
       practice("sequential-start", "🪜"),
       practice("timer-sequential", "🏆"),
     ],
+  },
+  {
+    id: "unit-public",
+    title: "6단원 · 전기기능사 공개문제",
+    subtitle: "시험에 나오는 공개문제 제어회로를 그대로 이어 보기",
+    icon: "📋",
+    color: "blue",
+    items: PUBLIC_PROBLEMS.map((problem, index) => practice(problem.id, String(index + 1))),
   },
 ];
 
