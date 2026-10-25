@@ -233,3 +233,17 @@ test("public 17: only one LS lets PB1 start, then T1 and T2 run MC2", async () =
     ["MC1", "RL", "T1", "T2", "WL", "X1"],
   );
 });
+
+test("public 18: LS1 alone allows MC1, LS2 alone allows MC2", async () => {
+  const p = await load(18);
+  assert.deepEqual(schematicProblems(p.schematic), []);
+  assert.deepEqual(runPublic(p, [{ pressed: ["PB1"] }, {}]), []);
+  const first = [{ pressed: ["LS1", "PB1"] }, { pressed: ["LS1"] }];
+  assert.deepEqual(runPublic(p, first), ["MC1", "RL", "T1", "X1"]);
+  assert.deepEqual(runPublic(p, [{ pressed: ["LS1", "LS2", "PB1"] }, { pressed: ["LS1", "LS2"] }]), ["X1", "X2"]);
+  assert.deepEqual(runPublic(p, [{ pressed: ["LS2", "PB2"] }, { pressed: ["LS2"] }]), ["GL", "MC2", "T2", "X2"]);
+  assert.deepEqual(
+    runPublic(p, [...first, { pressed: ["LS1"], timersDone: ["T1"] }]),
+    ["MC1", "RL", "T1", "WL", "X1"],
+  );
+});
