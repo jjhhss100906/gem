@@ -12,33 +12,37 @@ export const DEVICE_SPECS: Record<DeviceKind, DeviceSpec> = {
       { pin: "T", description: "전원 T (도착)" },
     ],
   },
+  // 8핀 소켓: 윗줄 1 · 2 · 3 · 4, 아랫줄 8 · 7 · 6 · 5 (소켓 둘레 순서)
   RELAY: {
     kind: "RELAY",
     name: "릴레이 (8핀)",
     terminals: [
-      { pin: "2", description: "코일" },
-      { pin: "7", description: "코일" },
       { pin: "1", description: "공통 (1-3 a접점, 1-4 b접점)" },
-      { pin: "3", description: "a접점" },
-      { pin: "4", description: "b접점" },
+      { pin: "2", description: "코일 (2-7)" },
+      { pin: "3", description: "a접점 (1-3)" },
+      { pin: "4", description: "b접점 (1-4)" },
       { pin: "8", description: "공통 (8-6 a접점, 8-5 b접점)" },
-      { pin: "6", description: "a접점" },
-      { pin: "5", description: "b접점" },
+      { pin: "7", description: "코일 (2-7)" },
+      { pin: "6", description: "a접점 (8-6)" },
+      { pin: "5", description: "b접점 (8-5)" },
     ],
   },
+
   TIMER: {
     kind: "TIMER",
     name: "타이머 (8핀, 한시 동작)",
     terminals: [
-      { pin: "2", description: "전원" },
-      { pin: "7", description: "전원" },
-      { pin: "1", description: "순시 공통" },
-      { pin: "3", description: "순시 a접점 (바로 붙음)" },
-      { pin: "8", description: "한시 공통" },
-      { pin: "6", description: "한시 a접점 (시간 지나면 붙음)" },
-      { pin: "5", description: "한시 b접점 (시간 지나면 떨어짐)" },
+      { pin: "1", description: "순시 공통 (1-3)" },
+      { pin: "2", description: "전원 (2-7)" },
+      { pin: "3", description: "순시 a접점 (1-3, 바로 붙음)" },
+      { pin: "4", description: "사용하지 않음" },
+      { pin: "8", description: "한시 공통 (8-6 a접점, 8-5 b접점)" },
+      { pin: "7", description: "전원 (2-7)" },
+      { pin: "6", description: "한시 a접점 (8-6, 시간 지나면 붙음)" },
+      { pin: "5", description: "한시 b접점 (8-5, 시간 지나면 떨어짐)" },
     ],
   },
+
   // 공개문제 기준 12핀 소켓 전자접촉기: 윗줄 1~6, 아랫줄 7~12
   MC: {
     kind: "MC",
