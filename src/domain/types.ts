@@ -62,14 +62,6 @@ export type LadderElement =
   | { type: "coil"; ref: string; label: string }
   | { type: "lamp"; ref: string; label: string };
 
-// 직렬 요소, 또는 병렬 가지들 (각 가지는 직렬 요소 목록)
-export type LadderSegment = LadderElement | { type: "parallel"; branches: LadderElement[][] };
-
-export interface LadderRung {
-  segments: LadderSegment[];
-  note?: string;
-}
-
 // 문제 단계: 1 입문, 2 기본, 3 시험형
 export type ProblemLevel = 1 | 2 | 3;
 
@@ -81,8 +73,6 @@ export interface Problem {
   devices: DeviceInstance[];
   // 정답: 전기적으로 같은 점이어야 하는 단자 묶음
   answerNets: TerminalRef[][];
-  // 옛 가로형 회로도 (새 문제는 schematic을 쓴다)
-  ladder?: LadderRung[];
-  // 시험지형 세로 회로도. 있으면 정답 결선은 여기서 계산한다.
-  schematic?: Schematic;
+  // 시험지형 세로 회로도. 정답 결선은 여기서 계산한다.
+  schematic: Schematic;
 }
