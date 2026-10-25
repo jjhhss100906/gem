@@ -120,7 +120,9 @@ function PartSymbol({ part, active }: { part: SchematicPart; active: boolean | u
   }
 
   // 이름은 부품 왼쪽(가로면 위), 단자 번호는 양 끝 오른쪽(가로면 아래)
-  const labelPos = isLoad ? at(0, 0) : at(0, -24);
+  // 코일 이름은 동그라미 안에, 램프 · 부저 · 접점 이름은 옆에 쓴다 (램프는 안에 X 표시가 있다).
+  const labelInside = part.kind === "coil";
+  const labelPos = labelInside ? at(0, 0) : at(0, isLoad ? -22 : -24);
   const pinPos = (u: number) => at(u, 14);
   const pinBox = (pin: string, u: number) => {
     const p = pinPos(u);
@@ -141,12 +143,12 @@ function PartSymbol({ part, active }: { part: SchematicPart; active: boolean | u
       {shape}
       <text
         x={labelPos.x}
-        y={labelPos.y + (isLoad ? 4 : 4)}
-        textAnchor={isLoad ? "middle" : vertical ? "end" : "middle"}
+        y={labelPos.y + 4}
+        textAnchor={labelInside ? "middle" : vertical ? "end" : "middle"}
         stroke="none"
-        className={`fill-slate-800 font-bold ${isLoad ? "text-[9px]" : "text-[11px]"}`}
+        className={`fill-slate-800 font-bold ${labelInside ? "text-[9px]" : "text-[11px]"}`}
       >
-        {isLoad ? label.slice(0, 4) : `${label}${part.kind === "selector" ? ` ${part.position}` : ""}`}
+        {labelInside ? label.slice(0, 4) : `${label}${part.kind === "selector" ? ` ${part.position}` : ""}`}
       </text>
       {pinBox(part.pins[0], -half + 9)}
       {pinBox(part.pins[1], half - 9)}
