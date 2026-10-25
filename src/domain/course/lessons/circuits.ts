@@ -6,7 +6,7 @@ import type { QuizCircuit } from "../types.ts";
 export function lessonCircuit(id: string): QuizCircuit {
   const lesson = LESSONS.find((item) => item.id === id);
   if (!lesson) throw new Error(`Unknown lesson circuit: ${id}`);
-  return { devices: lesson.devices, rungs: lesson.rungs };
+  return { devices: lesson.devices, schematic: lesson.schematic };
 }
 
 // 결선 문제의 회로도를 퀴즈에서 직접 눌러 볼 수 있게 가져온다.
