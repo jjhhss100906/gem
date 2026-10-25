@@ -1,10 +1,11 @@
-import type { Problem } from "../types.ts";
+import { b, lamp, rails, v } from "../schematic/draw.ts";
+import { fromSchematic } from "./define.ts";
 
 // 입문: b접점 버튼은 평소에 붙어 있다
 //
 // 동작
 // - 아무것도 누르지 않아도 GL이 켜져 있고, PB0을 누르는 동안만 꺼진다.
-export const lampNcProblem: Problem = {
+export const lampNcProblem = fromSchematic({
   id: "lamp-nc",
   level: 1,
   title: "b접점 버튼으로 램프 끄기",
@@ -15,18 +16,16 @@ export const lampNcProblem: Problem = {
     { id: "PB0", kind: "PB_NC", label: "PB0", position: { col: 1, row: 0 } },
     { id: "GL", kind: "LAMP", label: "GL", position: { col: 2, row: 0 } },
   ],
-  answerNets: [
-    ["POWER.R", "PB0.1"],
-    ["PB0.2", "GL.X1"],
-    ["GL.X2", "POWER.T"],
-  ],
-  ladder: [
-    {
-      note: "누르면 꺼짐",
-      segments: [
-        { type: "contact", ref: "PB0", normally: "NC", label: "PB0" },
-        { type: "lamp", ref: "GL", label: "GL" },
-      ],
-    },
-  ],
-};
+  schematic: {
+    width: 2,
+    height: 6,
+    parts: [
+      b("PB0", ["1", "2"], 1, 0),
+      lamp("GL", ["X1", "X2"], 1, 4),
+    ],
+    wires: [
+      ...rails(2, 6),
+      v(1, 2, 4),
+    ],
+  },
+});
