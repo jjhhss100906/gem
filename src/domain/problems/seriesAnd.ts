@@ -1,7 +1,8 @@
-import type { Problem } from "../types.ts";
+import { a, lamp, rails } from "../schematic/draw.ts";
+import { fromSchematic } from "./define.ts";
 
 // 입문: 직렬 — 버튼 두 개를 모두 눌러야 켜진다
-export const seriesAndProblem: Problem = {
+export const seriesAndProblem = fromSchematic({
   id: "series-and",
   level: 1,
   title: "버튼 두 개를 모두 눌러야 켜기 (직렬)",
@@ -13,20 +14,16 @@ export const seriesAndProblem: Problem = {
     { id: "PB2", kind: "PB_NO", label: "PB2", position: { col: 2, row: 0 } },
     { id: "RL", kind: "LAMP", label: "RL", position: { col: 3, row: 0 } },
   ],
-  answerNets: [
-    ["POWER.R", "PB1.1"],
-    ["PB1.2", "PB2.1"],
-    ["PB2.2", "RL.X1"],
-    ["RL.X2", "POWER.T"],
-  ],
-  ladder: [
-    {
-      note: "둘 다 눌러야 점등",
-      segments: [
-        { type: "contact", ref: "PB1", normally: "NO", label: "PB1" },
-        { type: "contact", ref: "PB2", normally: "NO", label: "PB2" },
-        { type: "lamp", ref: "RL", label: "RL" },
-      ],
-    },
-  ],
-};
+  schematic: {
+    width: 2,
+    height: 6,
+    parts: [
+      a("PB1", ["1", "2"], 1, 0),
+      a("PB2", ["1", "2"], 1, 2),
+      lamp("RL", ["X1", "X2"], 1, 4),
+    ],
+    wires: [
+      ...rails(2, 6),
+    ],
+  },
+});
