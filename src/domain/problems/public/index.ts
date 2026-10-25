@@ -1,5 +1,17 @@
 import type { Problem } from "../../types.ts";
 import { public01Problem } from "./p01.ts";
+import { public02Problem } from "./p02.ts";
+import { public03Problem } from "./p03.ts";
+import { public04Problem } from "./p04.ts";
+import { public05Problem } from "./p05.ts";
+import { public06Problem } from "./p06.ts";
 
 // 전기기능사 실기 공개문제 (제어회로)
-export const PUBLIC_PROBLEMS: Problem[] = [public01Problem];
+export const PUBLIC_PROBLEMS: Problem[] = [
+  public01Problem,
+  public02Problem,
+  public03Problem,
+  public04Problem,
+  public05Problem,
+  public06Problem,
+];
