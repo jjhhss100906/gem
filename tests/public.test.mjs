@@ -202,3 +202,16 @@ test("public 15: MC1 needs either LS, MC2 needs both", async () => {
     ["GL", "MC2", "T2", "X1", "X2"],
   );
 });
+
+test("public 16: T1 lets PB2 start MC2, T2 swaps MC2 for WL", async () => {
+  const p = await load(16);
+  assert.deepEqual(schematicProblems(p.schematic), []);
+  assert.deepEqual(runPublic(p, [{ pressed: ["PB1"] }, {}]), ["MC1", "RL", "X1"]);
+  assert.deepEqual(runPublic(p, [{ pressed: ["PB2"] }, {}]), []);
+  const second = [{ pressed: ["LS1"] }, { pressed: ["LS1", "PB2"] }, { pressed: ["LS1"] }];
+  assert.deepEqual(runPublic(p, second), ["GL", "MC2", "T1", "X2"]);
+  assert.deepEqual(
+    runPublic(p, [...second, { pressed: ["LS1", "LS2"] }, { pressed: ["LS1", "LS2"], timersDone: ["T2"] }]),
+    ["T1", "T2", "WL", "X2"],
+  );
+});
