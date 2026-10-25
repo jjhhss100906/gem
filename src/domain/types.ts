@@ -5,8 +5,6 @@ export type DeviceKind =
   | "POWER"
   | "EOCR"
   | "MC"
-  | "MC12"
-  | "EOCR12"
   | "RELAY"
   | "TIMER"
   | "FR"
@@ -19,7 +17,7 @@ export type DeviceKind =
   | "BZ";
 
 export interface TerminalSpec {
-  // 기구 안에서 단자를 구분하는 값 (예: "A1", "13", "2")
+  // 기구 안에서 단자를 구분하는 값 (예: "6", "10", "X1")
   pin: string;
   // 단자 설명 (예: "코일", "NO 접점")
   description: string;
@@ -44,7 +42,7 @@ export interface DeviceInstance {
   position: { col: number; row: number };
 }
 
-// "기구ID.핀" 형식의 단자 식별자 (예: "MC.A1")
+// "기구ID.핀" 형식의 단자 식별자 (예: "MC.6")
 export type TerminalRef = `${string}.${string}`;
 
 export type Wire = readonly [TerminalRef, TerminalRef];

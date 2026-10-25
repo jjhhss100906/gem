@@ -23,20 +23,6 @@ export interface DeviceInternals {
 // 제어판 시뮬레이션에 쓰는 기구 내부 구조. 단자 번호는 devices.ts와 맞춘다.
 export const DEVICE_INTERNALS: Record<DeviceKind, DeviceInternals> = {
   POWER: { contacts: [] },
-  EOCR: {
-    contacts: [
-      { pins: ["95", "96"], normally: "NC" },
-      { pins: ["97", "98"], normally: "NO" },
-    ],
-  },
-  MC: {
-    contacts: [
-      { pins: ["13", "14"], normally: "NO" },
-      { pins: ["43", "44"], normally: "NO" },
-      { pins: ["21", "22"], normally: "NC" },
-    ],
-    load: ["A1", "A2"],
-  },
   RELAY: {
     contacts: [
       { pins: ["1", "3"], normally: "NO" },
@@ -54,7 +40,7 @@ export const DEVICE_INTERNALS: Record<DeviceKind, DeviceInternals> = {
     ],
     load: ["2", "7"],
   },
-  MC12: {
+  MC: {
     contacts: [
       { pins: ["1", "7"], normally: "NO" },
       { pins: ["2", "8"], normally: "NO" },
@@ -65,7 +51,7 @@ export const DEVICE_INTERNALS: Record<DeviceKind, DeviceInternals> = {
     load: ["6", "12"],
   },
   // 주회로(1-7 · 2-8 · 3-9)는 제어회로 시뮬레이션에서 다루지 않는다.
-  EOCR12: {
+  EOCR: {
     contacts: [
       { pins: ["10", "4"], normally: "NC" },
       { pins: ["10", "5"], normally: "NO" },

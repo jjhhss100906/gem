@@ -1,8 +1,8 @@
 import type { DeviceKind, DeviceSpec, TerminalRef } from "./types.ts";
 
-// 기구별 단자 정의.
-// MC · 램프는 IEC 표준 단자 표기를 따른다. 8핀 릴레이 · 타이머와 EOCR은 제품마다
-// 핀 배치가 다르므로 공개문제의 "기구 내부 결선도"와 맞춰 이 데이터만 수정하면 된다.
+// 기구별 단자 정의. 전기기능사 실기 공개문제 회로도의 핀 번호를 따른다.
+// MC · EOCR은 12핀 소켓, 릴레이 · 타이머 · FR · FLS는 8핀 소켓이다.
+// FR · FLS처럼 공개문제만으로 확실하지 않은 기구는 needsVerification으로 표시한다.
 export const DEVICE_SPECS: Record<DeviceKind, DeviceSpec> = {
   POWER: {
     kind: "POWER",
@@ -10,31 +10,6 @@ export const DEVICE_SPECS: Record<DeviceKind, DeviceSpec> = {
     terminals: [
       { pin: "R", description: "전원 R (출발)" },
       { pin: "T", description: "전원 T (도착)" },
-    ],
-  },
-  EOCR: {
-    kind: "EOCR",
-    name: "EOCR (전자식 과전류계전기)",
-    needsVerification: true,
-    terminals: [
-      { pin: "95", description: "평소 붙어 있는 접점 (b접점)" },
-      { pin: "96", description: "평소 붙어 있는 접점 (b접점)" },
-      { pin: "97", description: "트립되면 붙는 접점 (a접점)" },
-      { pin: "98", description: "트립되면 붙는 접점 (a접점)" },
-    ],
-  },
-  MC: {
-    kind: "MC",
-    name: "전자접촉기 (MC)",
-    terminals: [
-      { pin: "A1", description: "코일" },
-      { pin: "A2", description: "코일" },
-      { pin: "13", description: "a접점 (동작하면 붙음)" },
-      { pin: "14", description: "a접점 (동작하면 붙음)" },
-      { pin: "43", description: "a접점 (동작하면 붙음)" },
-      { pin: "44", description: "a접점 (동작하면 붙음)" },
-      { pin: "21", description: "b접점 (동작하면 떨어짐)" },
-      { pin: "22", description: "b접점 (동작하면 떨어짐)" },
     ],
   },
   RELAY: {
@@ -65,8 +40,8 @@ export const DEVICE_SPECS: Record<DeviceKind, DeviceSpec> = {
     ],
   },
   // 공개문제 기준 12핀 소켓 전자접촉기: 윗줄 1~6, 아랫줄 7~12
-  MC12: {
-    kind: "MC12",
+  MC: {
+    kind: "MC",
     name: "전자접촉기 (MC, 12핀)",
     perRow: 6,
     terminals: [
@@ -85,8 +60,8 @@ export const DEVICE_SPECS: Record<DeviceKind, DeviceSpec> = {
     ],
   },
   // 공개문제 기준 12핀 EOCR: 윗줄 1~6, 아랫줄 7~12
-  EOCR12: {
-    kind: "EOCR12",
+  EOCR: {
+    kind: "EOCR",
     name: "EOCR (전자식 과전류계전기, 12핀)",
     perRow: 6,
     terminals: [
