@@ -44,7 +44,7 @@ test("public 01: auto, manual and trip behave as described", async () => {
 });
 
 const load = async (n) => {
-  const loaded = await import(`../src/domain/problems/public/p0${n}.ts`);
+  const loaded = await import(`../src/domain/problems/public/p${String(n).padStart(2, "0")}.ts`);
   return Object.values(loaded)[0];
 };
 
