@@ -178,3 +178,13 @@ test("public 13: T2 ends the first line after T1 starts the second", async () =>
   assert.deepEqual(runPublic(p, started), ["GL", "MC2", "T1", "T2", "WL", "X1", "X2"]);
   assert.deepEqual(runPublic(p, [...started, { timersDone: ["T1", "T2"] }]), ["GL", "MC2", "X2"]);
 });
+
+test("public 14: MC1 needs both LS, MC2 needs either", async () => {
+  const p = await load(14);
+  assert.deepEqual(schematicProblems(p.schematic), []);
+  const both = [{ pressed: ["LS1", "LS2", "PB1"] }, { pressed: ["LS1", "LS2"] }];
+  assert.deepEqual(runPublic(p, both), ["MC1", "RL", "T1", "X1", "X2"]);
+  assert.deepEqual(runPublic(p, [{ pressed: ["LS1", "LS2", "PB1"] }, { pressed: ["LS1", "LS2"], timersDone: ["T1"] }]), ["WL", "X1", "X2"]);
+  assert.deepEqual(runPublic(p, [{ pressed: ["LS1", "PB1"] }, { pressed: ["LS1"] }]), ["WL", "X1"]);
+  assert.deepEqual(runPublic(p, [{ pressed: ["LS2", "PB2"] }, { pressed: ["LS2"] }]), ["GL", "MC2", "T2", "X2"]);
+});
