@@ -10,6 +10,7 @@ import { public08Problem } from "./p08.ts";
 import { public09Problem } from "./p09.ts";
 import { public10Problem } from "./p10.ts";
 import { public11Problem } from "./p11.ts";
+import { public12Problem } from "./p12.ts";
 
 // 전기기능사 실기 공개문제 (제어회로)
 export const PUBLIC_PROBLEMS: Problem[] = [
@@ -24,4 +25,5 @@ export const PUBLIC_PROBLEMS: Problem[] = [
   public09Problem,
   public10Problem,
   public11Problem,
+  public12Problem,
 ];

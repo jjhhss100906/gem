@@ -158,3 +158,14 @@ test("public 11: timer contact holds X1, and X2 cuts it off", async () => {
   assert.deepEqual(runPublic(p, [...held, { pressed: ["LS1"], timersDone: ["T1"] }]), ["MC1", "RL", "T1", "X1"]);
   assert.deepEqual(runPublic(p, [...held, { pressed: ["PB2"], timersDone: ["T1"] }]), ["T2", "WL", "X2"]);
 });
+
+test("public 12: T1 starts X2 and MC2 without PB2", async () => {
+  const p = await load(12);
+  assert.deepEqual(schematicProblems(p.schematic), []);
+  assert.deepEqual(runPublic(p, [{ pressed: ["PB1"] }, {}]), ["T1", "WL", "X1"]);
+  assert.deepEqual(runPublic(p, [{ pressed: ["PB1"] }, { pressed: ["LS1"] }]), ["MC1", "RL", "X1"]);
+  assert.deepEqual(
+    runPublic(p, [{ pressed: ["PB1"] }, { timersDone: ["T1"] }]),
+    ["GL", "MC2", "T1", "WL", "X1", "X2"],
+  );
+});
