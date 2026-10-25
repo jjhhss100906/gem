@@ -169,3 +169,12 @@ test("public 12: T1 starts X2 and MC2 without PB2", async () => {
     ["GL", "MC2", "T1", "WL", "X1", "X2"],
   );
 });
+
+test("public 13: T2 ends the first line after T1 starts the second", async () => {
+  const p = await load(13);
+  assert.deepEqual(schematicProblems(p.schematic), []);
+  assert.deepEqual(runPublic(p, [{ pressed: ["PB1"] }, {}]), ["T1", "WL", "X1"]);
+  const started = [{ pressed: ["PB1"] }, { timersDone: ["T1"] }];
+  assert.deepEqual(runPublic(p, started), ["GL", "MC2", "T1", "T2", "WL", "X1", "X2"]);
+  assert.deepEqual(runPublic(p, [...started, { timersDone: ["T1", "T2"] }]), ["GL", "MC2", "X2"]);
+});
