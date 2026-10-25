@@ -18,8 +18,8 @@ export const sequentialStartProblem = fromSchematic({
     { id: "PB0", kind: "PB_NC", label: "PB0 (정지)", position: { col: 1, row: 0 } },
     { id: "PB1", kind: "PB_NO", label: "PB1 (MC1 기동)", position: { col: 2, row: 0 } },
     { id: "PB2", kind: "PB_NO", label: "PB2 (MC2 기동)", position: { col: 3, row: 0 } },
-    { id: "MC1", kind: "MC12", label: "MC1", position: { col: 0, row: 1 } },
-    { id: "MC2", kind: "MC12", label: "MC2", position: { col: 1, row: 1 } },
+    { id: "MC1", kind: "MC", label: "MC1", position: { col: 0, row: 1 } },
+    { id: "MC2", kind: "MC", label: "MC2", position: { col: 1, row: 1 } },
     { id: "RL", kind: "LAMP", label: "RL (MC2 운전)", position: { col: 2, row: 1 } },
   ],
   schematic: {

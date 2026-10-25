@@ -19,7 +19,7 @@ export const eocrLesson: Lesson = {
     {
       type: "terminal",
       prompt: "EOCR(12핀)에서 평소에 붙어 있는 접점(b접점)의 단자 두 개를 골라 보세요.",
-      device: "EOCR12",
+      device: "EOCR",
       answer: ["10", "4"],
       explain: "10번이 공통이고, 10-4가 평소에 붙어 있다가 트립되면 떨어지는 b접점이에요.",
     },
@@ -37,7 +37,7 @@ export const eocrLesson: Lesson = {
     {
       type: "terminal",
       prompt: "EOCR에 전원을 넣는 단자 두 개를 골라 보세요.",
-      device: "EOCR12",
+      device: "EOCR",
       answer: ["6", "12"],
       explain: "EOCR도 6-12가 전원이에요. MC 코일(6-12)과 번호가 같아서 외우기 쉬워요.",
     },

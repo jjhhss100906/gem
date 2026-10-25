@@ -74,7 +74,7 @@ export const LESSONS: Lesson[] = [
     devices: [
       POWER,
       { id: "PB1", kind: "PB_NO", label: "PB1" },
-      { id: "MC", kind: "MC12", label: "MC" },
+      { id: "MC", kind: "MC", label: "MC" },
       { id: "RL", kind: "LAMP", label: "RL" },
       { id: "GL", kind: "LAMP", label: "GL" },
     ],
@@ -105,7 +105,7 @@ export const LESSONS: Lesson[] = [
       POWER,
       { id: "PB0", kind: "PB_NC", label: "PB0" },
       { id: "PB1", kind: "PB_NO", label: "PB1" },
-      { id: "MC", kind: "MC12", label: "MC" },
+      { id: "MC", kind: "MC", label: "MC" },
       { id: "RL", kind: "LAMP", label: "RL" },
     ],
     schematic: {
@@ -134,7 +134,7 @@ export const LESSONS: Lesson[] = [
       POWER,
       { id: "PB0", kind: "PB_NC", label: "PB0" },
       { id: "PB1", kind: "PB_NO", label: "PB1" },
-      { id: "MC", kind: "MC12", label: "MC" },
+      { id: "MC", kind: "MC", label: "MC" },
       { id: "T", kind: "TIMER", label: "T" },
       { id: "RL", kind: "LAMP", label: "RL" },
     ],

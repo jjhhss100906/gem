@@ -14,7 +14,7 @@ export const mcLampProblem = fromSchematic({
   devices: [
     { id: "POWER", kind: "POWER", label: "전원", position: { col: 0, row: 0 } },
     { id: "PB1", kind: "PB_NO", label: "PB1", position: { col: 1, row: 0 } },
-    { id: "MC", kind: "MC12", label: "MC", position: { col: 2, row: 0 } },
+    { id: "MC", kind: "MC", label: "MC", position: { col: 2, row: 0 } },
     { id: "RL", kind: "LAMP", label: "RL", position: { col: 1, row: 1 } },
   ],
   schematic: {

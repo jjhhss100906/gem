@@ -16,8 +16,8 @@ export const timerStopProblem = fromSchematic({
     "PB1로 MC를 켜면 타이머도 함께 시간을 세요. 정해 둔 시간이 지나면 타이머 한시 b접점(8-5)이 떨어져서 MC가 저절로 꺼져요. 운전 중 RL, 정지 중 GL이 켜져요.",
   devices: [
     { id: "POWER", kind: "POWER", label: "전원", position: { col: 0, row: 0 } },
-    { id: "EOCR", kind: "EOCR12", label: "EOCR", position: { col: 1, row: 0 } },
-    { id: "MC", kind: "MC12", label: "MC", position: { col: 2, row: 0 } },
+    { id: "EOCR", kind: "EOCR", label: "EOCR", position: { col: 1, row: 0 } },
+    { id: "MC", kind: "MC", label: "MC", position: { col: 2, row: 0 } },
     { id: "T", kind: "TIMER", label: "T (타이머)", position: { col: 3, row: 0 } },
     { id: "PB0", kind: "PB_NC", label: "PB0 (정지)", position: { col: 0, row: 1 } },
     { id: "PB1", kind: "PB_NO", label: "PB1 (기동)", position: { col: 1, row: 1 } },

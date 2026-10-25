@@ -8,7 +8,7 @@ export const mcLesson: Lesson = {
     {
       type: "terminal",
       prompt: "MC(12핀)의 코일 단자 두 개를 골라 보세요.",
-      device: "MC12",
+      device: "MC",
       answer: ["6", "12"],
       explain: "6-12가 코일이에요. 여기에 전기가 들어가면 MC가 동작해요.",
     },
@@ -26,7 +26,7 @@ export const mcLesson: Lesson = {
     {
       type: "terminal",
       prompt: "MC의 보조 b접점 단자 두 개를 골라 보세요.",
-      device: "MC12",
+      device: "MC",
       answer: ["5", "11"],
       explain: "5-11이 b접점이에요. 평소엔 붙어 있다가 MC가 동작하면 떨어져요.",
     },
@@ -44,7 +44,7 @@ export const mcLesson: Lesson = {
     {
       type: "terminal",
       prompt: "모터로 가는 주접점 중 1번과 짝인 단자를 함께 골라 보세요.",
-      device: "MC12",
+      device: "MC",
       answer: ["1", "7"],
       explain: "1-7, 2-8, 3-9가 주접점이에요. 제어회로가 아니라 모터 쪽 주회로에 써요.",
     },

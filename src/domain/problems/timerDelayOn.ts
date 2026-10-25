@@ -16,7 +16,7 @@ export const timerDelayOnProblem = fromSchematic({
     { id: "POWER", kind: "POWER", label: "전원", position: { col: 0, row: 0 } },
     { id: "PB0", kind: "PB_NC", label: "PB0 (정지)", position: { col: 1, row: 0 } },
     { id: "PB1", kind: "PB_NO", label: "PB1 (기동)", position: { col: 2, row: 0 } },
-    { id: "MC", kind: "MC12", label: "MC", position: { col: 0, row: 1 } },
+    { id: "MC", kind: "MC", label: "MC", position: { col: 0, row: 1 } },
     { id: "T", kind: "TIMER", label: "T (타이머)", position: { col: 1, row: 1 } },
     { id: "RL", kind: "LAMP", label: "RL", position: { col: 2, row: 1 } },
   ],

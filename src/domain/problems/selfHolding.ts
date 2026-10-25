@@ -16,8 +16,8 @@ export const selfHoldingProblem = fromSchematic({
     "자기유지 회로에 표시등과 EOCR을 더한 시험형 회로예요. PB1로 켜고 PB0으로 꺼요. 운전 중에는 RL, 정지 중에는 GL이 켜지고, EOCR이 트립되면 YL이 켜져요.",
   devices: [
     { id: "POWER", kind: "POWER", label: "전원", position: { col: 0, row: 0 } },
-    { id: "EOCR", kind: "EOCR12", label: "EOCR", position: { col: 1, row: 0 } },
-    { id: "MC", kind: "MC12", label: "MC", position: { col: 2, row: 0 } },
+    { id: "EOCR", kind: "EOCR", label: "EOCR", position: { col: 1, row: 0 } },
+    { id: "MC", kind: "MC", label: "MC", position: { col: 2, row: 0 } },
     { id: "PB0", kind: "PB_NC", label: "PB0 (정지)", position: { col: 0, row: 1 } },
     { id: "PB1", kind: "PB_NO", label: "PB1 (기동)", position: { col: 1, row: 1 } },
     { id: "RL", kind: "LAMP", label: "RL (운전)", position: { col: 0, row: 2 } },

@@ -17,9 +17,9 @@ export const timerSequentialProblem = fromSchematic({
     { id: "POWER", kind: "POWER", label: "전원", position: { col: 0, row: 0 } },
     { id: "PB0", kind: "PB_NC", label: "PB0 (정지)", position: { col: 1, row: 0 } },
     { id: "PB1", kind: "PB_NO", label: "PB1 (기동)", position: { col: 2, row: 0 } },
-    { id: "MC1", kind: "MC12", label: "MC1", position: { col: 3, row: 0 } },
+    { id: "MC1", kind: "MC", label: "MC1", position: { col: 3, row: 0 } },
     { id: "T", kind: "TIMER", label: "T (타이머)", position: { col: 0, row: 1 } },
-    { id: "MC2", kind: "MC12", label: "MC2", position: { col: 1, row: 1 } },
+    { id: "MC2", kind: "MC", label: "MC2", position: { col: 1, row: 1 } },
     { id: "RL", kind: "LAMP", label: "RL (MC2 운전)", position: { col: 2, row: 1 } },
   ],
   schematic: {

@@ -13,7 +13,7 @@ export const twoStartPointsProblem = fromSchematic({
     { id: "PB0", kind: "PB_NC", label: "PB0 (정지)", position: { col: 1, row: 0 } },
     { id: "PB1", kind: "PB_NO", label: "PB1 (기동 1)", position: { col: 2, row: 0 } },
     { id: "PB2", kind: "PB_NO", label: "PB2 (기동 2)", position: { col: 3, row: 0 } },
-    { id: "MC", kind: "MC12", label: "MC", position: { col: 0, row: 1 } },
+    { id: "MC", kind: "MC", label: "MC", position: { col: 0, row: 1 } },
     { id: "RL", kind: "LAMP", label: "RL (운전)", position: { col: 1, row: 1 } },
   ],
   schematic: {
