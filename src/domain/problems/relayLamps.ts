@@ -1,7 +1,8 @@
-import type { Problem } from "../types.ts";
+import { a, b, coil, lamp, rails, v } from "../schematic/draw.ts";
+import { fromSchematic } from "./define.ts";
 
 // 기본: 릴레이 공통 단자(1)로 a접점 · b접점 쓰기
-export const relayLampsProblem: Problem = {
+export const relayLampsProblem = fromSchematic({
   id: "relay-lamps",
   level: 2,
   title: "릴레이로 램프 바꾸기",
@@ -14,34 +15,22 @@ export const relayLampsProblem: Problem = {
     { id: "RL", kind: "LAMP", label: "RL", position: { col: 0, row: 1 } },
     { id: "GL", kind: "LAMP", label: "GL", position: { col: 1, row: 1 } },
   ],
-  answerNets: [
-    ["POWER.R", "PB1.1", "X.1"],
-    ["PB1.2", "X.2"],
-    ["X.3", "RL.X1"],
-    ["X.4", "GL.X1"],
-    ["POWER.T", "X.7", "RL.X2", "GL.X2"],
-  ],
-  ladder: [
-    {
-      note: "릴레이 코일",
-      segments: [
-        { type: "contact", ref: "PB1", normally: "NO", label: "PB1" },
-        { type: "coil", ref: "X", label: "X" },
-      ],
-    },
-    {
-      note: "X a접점",
-      segments: [
-        { type: "contact", ref: "X", normally: "NO", label: "X" },
-        { type: "lamp", ref: "RL", label: "RL" },
-      ],
-    },
-    {
-      note: "X b접점",
-      segments: [
-        { type: "contact", ref: "X", normally: "NC", label: "X" },
-        { type: "lamp", ref: "GL", label: "GL" },
-      ],
-    },
-  ],
-};
+  schematic: {
+    width: 6,
+    height: 6,
+    parts: [
+      a("PB1", ["1", "2"], 1, 0),
+      coil("X", ["2", "7"], 1, 4),
+      a("X", ["1", "3"], 3, 0),
+      lamp("RL", ["X1", "X2"], 3, 4),
+      b("X", ["1", "4"], 5, 0),
+      lamp("GL", ["X1", "X2"], 5, 4),
+    ],
+    wires: [
+      ...rails(6, 6),
+      v(1, 2, 4),
+      v(3, 2, 4),
+      v(5, 2, 4),
+    ],
+  },
+});
