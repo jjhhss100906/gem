@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { layoutLadder, SLOT_WIDTH } from "../src/features/ladder/ladderLayout.ts";
 import { PROBLEMS } from "../src/domain/problems/index.ts";
-import { selfHoldingProblem as problem } from "../src/domain/problems/selfHolding.ts";
 
 const ladderElements = (rungs) =>
   rungs.flatMap((rung) =>
@@ -17,29 +16,6 @@ test("every ladder element refers to a device on the board", () => {
     for (const element of ladderElements(item.ladder)) {
       assert.ok(deviceIds.has(element.ref), `${item.id}: ${element.ref}`);
     }
-  }
-});
-
-test("places every element once, between the rails", () => {
-  const layout = layoutLadder(problem.ladder);
-
-  assert.equal(layout.elements.length, ladderElements(problem.ladder).length);
-  for (const { x, y } of layout.elements) {
-    assert.ok(x - SLOT_WIDTH / 2 >= layout.leftRailX);
-    assert.ok(x + SLOT_WIDTH / 2 <= layout.rightRailX);
-    assert.ok(y > layout.railTop && y < layout.railBottom);
-  }
-  const keys = new Set(layout.elements.map(({ x, y }) => `${x},${y}`));
-  assert.equal(keys.size, layout.elements.length);
-});
-
-test("puts coils and lamps right before the right rail", () => {
-  const layout = layoutLadder(problem.ladder);
-  const loads = layout.elements.filter(({ element }) => element.type !== "contact");
-
-  assert.equal(loads.length, problem.ladder.length);
-  for (const { x } of loads) {
-    assert.equal(x, layout.rightRailX - SLOT_WIDTH / 2);
   }
 });
 

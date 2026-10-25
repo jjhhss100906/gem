@@ -29,36 +29,45 @@ test("accepts a different jumper topology with the same nets", () => {
 });
 
 test("reports a missing connection with its disconnected fragments", () => {
+  // PB1.2가 들어 있는 묶음의 첫 전선을 빼면, 맨 앞 단자 하나만 떨어진다.
+  const net = problem.answerNets.find((item) => item.includes("PB1.2"));
   const wires = chainWiring(problem.answerNets).filter(
-    ([a, b]) => !(a === "PB1.2" && b === "MC.14"),
+    ([a, b]) => !(a === net[0] && b === net[1]),
   );
   const result = gradeWiring(problem, wires);
 
   assert.equal(result.isCorrect, false);
   assert.equal(result.missing.length, 1);
   assert.deepEqual(
-    result.missing[0].fragments.map((fragment) => fragment.sort()),
-    [["PB1.2"], ["MC.14", "MC.A1"].sort()],
+    result.missing[0].fragments.map((fragment) => [...fragment].sort()),
+    [[net[0]], net.slice(1).sort()],
   );
 });
 
 test("reports a short between two different nets", () => {
-  const wires = [...chainWiring(problem.answerNets), ["MC.44", "MC.22"]];
+  // GL 쪽(MC 5-11)과 RL 쪽 단자를 잘못 이으면 두 묶음이 섞인다.
+  const wires = [...chainWiring(problem.answerNets), ["MC.11", "RL.X1"]];
   const result = gradeWiring(problem, wires);
+  const netOf = (terminal) => problem.answerNets.findIndex((net) => net.includes(terminal));
 
   assert.equal(result.isCorrect, false);
   assert.equal(result.shorts.length, 1);
-  assert.deepEqual(result.shorts[0].netIndexes.sort(), [5, 6]);
+  assert.deepEqual(
+    [...result.shorts[0].netIndexes].sort(),
+    [netOf("MC.11"), netOf("RL.X1")].sort(),
+  );
 });
 
 test("warns when more than two wires land on one terminal", () => {
-  const net = problem.answerNets[4]; // T 모선
+  // T 모선 묶음을 한 단자에서 별 모양으로 모두 이으면 그 단자에 3가닥 이상이 물린다.
+  const net = problem.answerNets.find((item) => item.includes("POWER.T"));
   const wires = net.slice(1).map((terminal) => [net[0], terminal]);
   const result = gradeWiring(problem, wires);
 
+  assert.ok(net.length >= 4);
   assert.deepEqual(
     result.overloadedTerminals.map(({ terminal }) => terminal),
-    ["POWER.T"],
+    [net[0]],
   );
 });
 

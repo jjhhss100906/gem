@@ -46,15 +46,19 @@ test("joining R and T directly is reported as a short circuit", () => {
 });
 
 test("marks which side of the supply each wire is on", () => {
-  const wires = chainWiring(lampButtonProblem.answerNets);
-  // R-PB1.1 / PB1.2-RL.X1 / RL.X2-T
+  const wires = [
+    ["POWER.R", "PB1.1"],
+    ["PB1.2", "RL.X1"],
+    ["RL.X2", "POWER.T"],
+  ];
   assert.deepEqual(runBoard(lampButtonProblem, wires, [{}]).wireSides, ["R", null, "T"]);
 });
 
 test("self-holding works on a correctly wired board", () => {
   const wires = chainWiring(selfHoldingProblem.answerNets);
   const result = runBoard(selfHoldingProblem, wires, [{ pressed: ["PB1"] }, {}]);
-  assert.deepEqual([...result.energized].sort(), ["MC", "RL"]);
+  // EOCR 전원(6-12)은 늘 켜져 있다.
+  assert.deepEqual([...result.energized].sort(), ["EOCR", "MC", "RL"]);
 });
 
 // 정답 결선이면 제어판 시뮬레이션과 회로도 시뮬레이션이 같은 결과를 내야 한다.
@@ -87,17 +91,23 @@ for (const problem of PROBLEMS.filter(({ ladder }) => ladder)) {
 test("shows current only on the path that feeds a lit load, not on dead-end branches", () => {
   const wires = chainWiring(selfHoldingProblem.answerNets);
   const result = runBoard(selfHoldingProblem, wires, [{}]);
-  const flowing = (a, b) =>
-    result.flowing[wires.findIndex(([x, y]) => x === a && y === b)];
 
-  // 정지 상태: GL만 켜져 있다.
-  assert.deepEqual([...result.energized], ["GL"]);
-  assert.equal(flowing("POWER.R", "EOCR.95"), true);
-  assert.equal(flowing("MC.22", "GL.X1"), true);
-  // 트립 접점(97-98)은 떨어져 있으니 95-97 가지에는 전류가 없다.
-  assert.equal(flowing("EOCR.95", "EOCR.97"), false);
-  // MC 코일 쪽 길도 PB1이 떨어져 있으니 흐르지 않는다.
-  assert.equal(flowing("PB1.2", "MC.14"), false);
+  const wireBetween = (x, y) =>
+    wires.findIndex(([a, b]) => (a === x && b === y) || (a === y && b === x));
+  const flowingBetween = (x, y) => result.flowing[wireBetween(x, y)];
+  const netOf = (terminal) => selfHoldingProblem.answerNets.find((net) => net.includes(terminal));
+
+  // 정지 상태: EOCR 전원과 GL만 켜져 있다.
+  assert.deepEqual([...result.energized].sort(), ["EOCR", "GL"]);
+  // GL로 가는 길(MC 5-11 → GL)에는 전류가 흐른다.
+  const glNet = netOf("GL.X1");
+  assert.equal(flowingBetween(glNet[0], glNet[1]), true);
+  // 트립 접점(10-5)은 떨어져 있으니 YL 쪽 가지에는 흐르지 않는다.
+  const ylNet = netOf("YL.X1");
+  assert.equal(flowingBetween(ylNet[0], ylNet[1]), false);
+  // MC 코일 쪽도 PB1이 떨어져 있으니 흐르지 않는다.
+  const coilNet = netOf("MC.6");
+  assert.equal(flowingBetween(coilNet[0], coilNet[1]), false);
 });
 
 test("selector, floatless switch, flicker relay and limit switch contacts", async () => {

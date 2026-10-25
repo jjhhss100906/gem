@@ -73,8 +73,8 @@ test("two-row devices send top terminals up and bottom terminals down", async ()
   const { getTerminalAnchors } = await import("../src/features/board/geometry.ts");
   const problem = PROBLEMS.find(({ id }) => id === "self-holding");
   const anchors = getTerminalAnchors(problem);
-  // MC는 0번째 줄: 윗줄 단자(A1)는 맨 위 덕트(-1), 아랫줄 단자(43)는 아래 덕트(0)
-  assert.equal(anchors.get("MC.A1").duct, -1);
-  assert.equal(anchors.get("MC.43").duct, 0);
+  // MC(12핀)는 0번째 줄: 윗줄 단자(6)는 맨 위 덕트(-1), 아랫줄 단자(12)는 아래 덕트(0)
+  assert.equal(anchors.get("MC.6").duct, -1);
+  assert.equal(anchors.get("MC.12").duct, 0);
   assert.equal(anchors.get("PB1.1").duct, 1);
 });
