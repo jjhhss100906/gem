@@ -147,3 +147,14 @@ test("public 10: LS starts a timer that turns the MC on", async () => {
   );
   assert.deepEqual(runPublic(p, [{ tripped: ["EOCR"] }]), ["YL"]);
 });
+
+test("public 11: timer contact holds X1, and X2 cuts it off", async () => {
+  const p = await load(11);
+  assert.deepEqual(schematicProblems(p.schematic), []);
+  // 시간이 지나기 전에 PB1을 떼면 유지되지 않는다
+  assert.deepEqual(runPublic(p, [{ pressed: ["PB1"] }, {}]), []);
+  const held = [{ pressed: ["PB1"] }, { pressed: ["PB1"], timersDone: ["T1"] }];
+  assert.deepEqual(runPublic(p, [...held, { timersDone: ["T1"] }]), ["T1", "WL", "X1"]);
+  assert.deepEqual(runPublic(p, [...held, { pressed: ["LS1"], timersDone: ["T1"] }]), ["MC1", "RL", "T1", "X1"]);
+  assert.deepEqual(runPublic(p, [...held, { pressed: ["PB2"], timersDone: ["T1"] }]), ["T2", "WL", "X2"]);
+});
