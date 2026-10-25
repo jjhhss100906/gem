@@ -1,7 +1,7 @@
 import { DEVICE_SPECS, parseTerminalRef } from "./devices.ts";
 import type { Problem, ProblemLevel, TerminalRef } from "./types.ts";
 
-// "MC.A1" → "MC A1번"
+// "MC.6" → "MC 6번"
 export function describeTerminal(problem: Problem, ref: TerminalRef): string {
   const { deviceId, pin } = parseTerminalRef(ref);
   const device = problem.devices.find(({ id }) => id === deviceId);
