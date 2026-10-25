@@ -25,6 +25,8 @@ async function PracticeContent({ params }: { params: PageProps<"/practice/[id]">
   const problem = findProblem(id);
   if (!problem) notFound();
   const kinds = [...new Set(problem.devices.map(({ kind }) => kind))];
+  // 공개문제처럼 회로도가 넓으면 옆에 나란히 두지 않고 위에 크게 보여 준다.
+  const wideSchematic = problem.schematic.width > 12;
   const index = PROBLEMS.indexOf(problem);
   const previous = PROBLEMS[index - 1];
   const next = PROBLEMS[index + 1];
@@ -55,8 +57,14 @@ async function PracticeContent({ params }: { params: PageProps<"/practice/[id]">
       </div>
 
       {/* 넓은 화면에서는 회로도를 왼쪽에 고정하고, 오른쪽 제어판에 이으면서 계속 볼 수 있게 한다. */}
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
-        <section className="space-y-2 lg:sticky lg:top-20">
+      <div
+        className={
+          wideSchematic
+            ? "space-y-8"
+            : "grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start"
+        }
+      >
+        <section className={`space-y-2 ${wideSchematic ? "" : "lg:sticky lg:top-20"}`}>
           <h2 className="text-lg font-semibold">회로도 · 동작 체험</h2>
           <p className="text-sm text-slate-600">
             결선하기 전에 버튼을 눌러 보며 회로가 어떻게 움직이는지 먼저 확인해 보세요.
