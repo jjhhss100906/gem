@@ -1,7 +1,8 @@
-import type { Problem } from "../types.ts";
+import { a, h, lamp, rails, v } from "../schematic/draw.ts";
+import { fromSchematic } from "./define.ts";
 
 // 입문: 병렬 — 버튼 둘 중 하나만 눌러도 켜진다
-export const parallelOrProblem: Problem = {
+export const parallelOrProblem = fromSchematic({
   id: "parallel-or",
   level: 1,
   title: "둘 중 하나만 눌러도 켜기 (병렬)",
@@ -13,24 +14,18 @@ export const parallelOrProblem: Problem = {
     { id: "PB2", kind: "PB_NO", label: "PB2", position: { col: 2, row: 0 } },
     { id: "RL", kind: "LAMP", label: "RL", position: { col: 3, row: 0 } },
   ],
-  answerNets: [
-    ["POWER.R", "PB1.1", "PB2.1"],
-    ["PB1.2", "PB2.2", "RL.X1"],
-    ["RL.X2", "POWER.T"],
-  ],
-  ladder: [
-    {
-      note: "하나만 눌러도 점등",
-      segments: [
-        {
-          type: "parallel",
-          branches: [
-            [{ type: "contact", ref: "PB1", normally: "NO", label: "PB1" }],
-            [{ type: "contact", ref: "PB2", normally: "NO", label: "PB2" }],
-          ],
-        },
-        { type: "lamp", ref: "RL", label: "RL" },
-      ],
-    },
-  ],
-};
+  schematic: {
+    width: 4,
+    height: 6,
+    parts: [
+      a("PB1", ["1", "2"], 1, 0),
+      a("PB2", ["1", "2"], 3, 0),
+      lamp("RL", ["X1", "X2"], 1, 4),
+    ],
+    wires: [
+      ...rails(4, 6),
+      h(2, 1, 3),
+      v(1, 2, 4),
+    ],
+  },
+});
