@@ -111,3 +111,11 @@ test("public 07: FR picks the timer path, then T switches MC1 to MC2", async () 
   );
   assert.deepEqual(runPublic(p, [{ tripped: ["EOCR"] }]), ["BZ", "YL"]);
 });
+
+test("public 08: manual runs both MCs until the timer ends", async () => {
+  const p = await load(8);
+  assert.deepEqual(schematicProblems(p.schematic), []);
+  assert.deepEqual(runPublic(p, [{ pressed: ["PB1"] }, {}]), ["GL", "MC1", "MC2", "RL", "T"]);
+  assert.deepEqual(runPublic(p, [{ pressed: ["PB1"] }, {}, { timersDone: ["T"] }]), ["T"]);
+  assert.deepEqual(runPublic(p, [{ tripped: ["EOCR"] }]), ["BZ"]);
+});
