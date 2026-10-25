@@ -53,9 +53,9 @@ test("checks choice and terminal answers", () => {
   assert.equal(checkAnswer(choice, []), false);
 
   const [terminal] = findLesson("lesson-mc").questions;
-  assert.equal(checkAnswer(terminal, ["A2", "A1"]), true);
-  assert.equal(checkAnswer(terminal, ["A1"]), false);
-  assert.equal(checkAnswer(terminal, ["A1", "A2", "13"]), false);
+  assert.equal(checkAnswer(terminal, ["12", "6"]), true);
+  assert.equal(checkAnswer(terminal, ["6"]), false);
+  assert.equal(checkAnswer(terminal, ["6", "12", "4"]), false);
 });
 
 test("opens only the first unfinished path item", () => {

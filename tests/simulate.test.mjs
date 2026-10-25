@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { simulateBoard } from "../src/domain/boardSimulate.ts";
-import { simulateLadder } from "../src/domain/simulate.ts";
 import { referenceWires } from "../src/domain/schematic/nets.ts";
 import { selfHoldingProblem } from "../src/domain/problems/selfHolding.ts";
 import { sequentialStartProblem } from "../src/domain/problems/sequentialStart.ts";
@@ -99,12 +98,10 @@ test("two stop points: either stop button turns the motor off", () => {
 
 test("lessons behave as their instructions describe", async () => {
   const { LESSONS } = await import("../src/domain/lessons.ts");
+  const { answerNetsOf } = await import("../src/domain/schematic/nets.ts");
   const runLesson = (id, steps) => {
     const lesson = LESSONS.find((item) => item.id === id);
-    const kinds = Object.fromEntries(lesson.devices.map(({ id: device, kind }) => [device, kind]));
-    let state = new Set();
-    for (const step of steps) state = simulateLadder(lesson.rungs, kinds, inputs(step), state);
-    return [...state].sort();
+    return run({ devices: lesson.devices, answerNets: answerNetsOf(lesson.schematic) }, steps);
   };
 
   assert.deepEqual(runLesson("path", [{ pressed: ["PB1"] }]), ["RL"]);
