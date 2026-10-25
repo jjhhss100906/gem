@@ -1,5 +1,12 @@
 import type { LadderElement } from "../../domain/types.ts";
-import { SLOT_WIDTH, type PlacedElement } from "./ladderLayout.ts";
+// 기호 하나가 차지하는 칸 너비 (퀴즈 · 설명서의 작은 기호 그림)
+export const SLOT_WIDTH = 84;
+
+interface PlacedElement {
+  element: LadderElement;
+  x: number;
+  y: number;
+}
 
 // 접점 · 코일 기호의 반폭. 기호 바깥은 칸 끝까지 선으로 잇는다.
 const SYMBOL_HALF = 14;

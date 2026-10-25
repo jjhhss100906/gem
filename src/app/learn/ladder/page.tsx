@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LESSONS } from "@/domain/lessons.ts";
 import type { LadderElement } from "@/domain/types.ts";
-import { SLOT_WIDTH } from "@/features/ladder/ladderLayout.ts";
 import SchematicSimulator from "@/features/schematic/SchematicSimulator";
-import { ElementSymbol } from "@/features/ladder/LadderSymbol";
+import { ElementSymbol, SLOT_WIDTH } from "@/features/ladder/LadderSymbol";
 
 export const metadata: Metadata = {
   title: "회로도 읽는 법 · 전기기능사 실기 결선 연습",

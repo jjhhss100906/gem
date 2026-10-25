@@ -1,6 +1,5 @@
 import type { LadderElement } from "../../domain/types.ts";
-import { SLOT_WIDTH } from "../ladder/ladderLayout.ts";
-import { describeElement, ElementSymbol } from "../ladder/LadderSymbol";
+import { describeElement, ElementSymbol, SLOT_WIDTH } from "../ladder/LadderSymbol";
 
 // 회로도 기호 하나만 작게 그린다.
 export default function SymbolIcon({
