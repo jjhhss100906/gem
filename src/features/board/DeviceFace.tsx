@@ -7,12 +7,10 @@ import { BOX_HEIGHT, BOX_WIDTH, getDeviceOrigin } from "./geometry.ts";
 // 기구 종류별 색 띠
 const ACCENTS: Record<DeviceKind, string> = {
   POWER: "#334155",
-  EOCR: "#7c3aed",
-  MC: "#0f766e",
   RELAY: "#0369a1",
   TIMER: "#ea580c",
-  MC12: "#0f766e",
-  EOCR12: "#7c3aed",
+  MC: "#0f766e",
+  EOCR: "#7c3aed",
   FR: "#db2777",
   FLS: "#0284c7",
   SS: "#475569",
@@ -50,12 +48,10 @@ function DeviceIcon({ device, x, y, isOn }: { device: DeviceInstance; x: number;
   }
   const glyph: Partial<Record<DeviceKind, string>> = {
     POWER: "⚡",
-    EOCR: "🛡",
-    MC: "MC",
     RELAY: "X",
     TIMER: "⏱",
-    MC12: "MC",
-    EOCR12: "🛡",
+    MC: "MC",
+    EOCR: "🛡",
     FR: "FR",
     FLS: "💧",
     SS: "A/M",

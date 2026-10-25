@@ -16,7 +16,7 @@ export default function SimulationControls({
     simulation;
   // 누르고 있는 동안만 동작하는 것: 푸시버튼, 리밋 스위치
   const buttons = devices.filter(({ kind }) => kind === "PB_NO" || kind === "PB_NC" || kind === "LS");
-  const eocrs = devices.filter(({ kind }) => kind === "EOCR" || kind === "EOCR12");
+  const eocrs = devices.filter(({ kind }) => kind === "EOCR");
   const selectors = devices.filter(({ kind }) => kind === "SS");
   const floatless = devices.filter(({ kind }) => kind === "FLS");
   const onNames = devices.filter(({ id }) => energized.has(id)).map(({ label }) => label);

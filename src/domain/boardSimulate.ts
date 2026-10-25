@@ -31,7 +31,7 @@ function isContactClosed(
   let actuated: boolean;
   if (device.kind === "PB_NO" || device.kind === "PB_NC" || device.kind === "LS") {
     actuated = inputs.pressed.has(device.id);
-  } else if (device.kind === "EOCR" || device.kind === "EOCR12") {
+  } else if (device.kind === "EOCR") {
     actuated = inputs.tripped.has(device.id);
   } else if (contact.timed) {
     actuated = energized.has(device.id) && inputs.timersDone.has(device.id);
