@@ -30,12 +30,8 @@ for (const lesson of lessons) {
         assert.ok(question.choices.every(({ text, symbol }) => text || symbol));
         if (question.circuit) {
           const deviceIds = new Set(question.circuit.devices.map(({ id }) => id));
-          for (const rung of question.circuit.rungs ?? []) {
-            for (const segment of rung.segments) {
-              const elements =
-                segment.type === "parallel" ? segment.branches.flat() : [segment];
-              for (const element of elements) assert.ok(deviceIds.has(element.ref));
-            }
+          for (const part of question.circuit.schematic.parts) {
+            assert.ok(deviceIds.has(part.ref), `${question.prompt}: ${part.ref}`);
           }
         }
       } else {
