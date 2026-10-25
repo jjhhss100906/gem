@@ -132,3 +132,18 @@ test("public 09: X runs MC1, timer adds MC2, trip alternates YL and BZ", async (
   assert.deepEqual(runPublic(p, [{ tripped: ["EOCR"] }]), ["BZ", "FR"]);
   assert.deepEqual(runPublic(p, [{ tripped: ["EOCR"], flickerOn: true }]), ["FR", "YL"]);
 });
+
+test("public 10: LS starts a timer that turns the MC on", async () => {
+  const p = await load(10);
+  assert.deepEqual(schematicProblems(p.schematic), []);
+  assert.deepEqual(runPublic(p, [{ pressed: ["PB1"] }, {}]), ["WL", "X1"]);
+  assert.deepEqual(
+    runPublic(p, [{ pressed: ["PB1"] }, { pressed: ["LS1"] }, { pressed: ["LS1"], timersDone: ["T1"] }]),
+    ["MC1", "RL", "T1", "X1"],
+  );
+  assert.deepEqual(
+    runPublic(p, [{ pressed: ["PB2"] }, { pressed: ["LS2"] }, { pressed: ["LS2"], timersDone: ["T2"] }]),
+    ["GL", "MC2", "T2", "X2"],
+  );
+  assert.deepEqual(runPublic(p, [{ tripped: ["EOCR"] }]), ["YL"]);
+});
