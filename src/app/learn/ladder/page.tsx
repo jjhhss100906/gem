@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LESSONS } from "@/domain/lessons.ts";
 import type { LadderElement } from "@/domain/types.ts";
 import { SLOT_WIDTH } from "@/features/ladder/ladderLayout.ts";
-import LadderSimulator from "@/features/ladder/LadderSimulator";
+import SchematicSimulator from "@/features/schematic/SchematicSimulator";
 import { ElementSymbol } from "@/features/ladder/LadderSymbol";
 
 export const metadata: Metadata = {
@@ -91,8 +91,8 @@ export default function LadderLessonPage() {
           <p className="rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-900">
             👉 해 보기: {lesson.tryIt}
           </p>
-          <LadderSimulator
-            rungs={lesson.rungs}
+          <SchematicSimulator
+            schematic={lesson.schematic}
             devices={lesson.devices}
             label={`${lesson.title} 예제 회로도`}
           />
@@ -112,14 +112,14 @@ export default function LadderLessonPage() {
           </li>
           <li>
             기호마다 어느 단자를 쓰는지는 <Link href="/learn/devices" className="text-blue-600 underline">기구 알아보기</Link>
-            에서 확인해요. 예를 들어 MC a접점은 13-14, 코일은 A1-A2예요.
+            에서 확인해요. 예를 들어 MC(12핀) a접점은 4-10, b접점은 5-11, 코일은 6-12예요.
           </li>
           <li>
             한 단자에는 전선을 <strong>2가닥까지만</strong> 물려요. 3가닥이 되면 실기에서 감점될 수
             있어요.
           </li>
           <li>
-            맨 왼쪽 선(R)과 맨 오른쪽 선(T)에 붙는 단자들은 각각 전원 R, T 단자로 이어요.
+            맨 위 선(R)과 맨 아래 선(T)에 붙는 단자들은 각각 전원 R, T 단자로 이어요.
           </li>
         </ol>
       </section>
