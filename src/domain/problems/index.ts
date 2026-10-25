@@ -1,4 +1,5 @@
 import type { Problem } from "../types.ts";
+import { PUBLIC_PROBLEMS } from "./public/index.ts";
 import { basicSelfHoldingProblem } from "./basicSelfHolding.ts";
 import { eocrAlarmProblem } from "./eocrAlarm.ts";
 import { lampButtonProblem } from "./lampButton.ts";
@@ -47,6 +48,8 @@ export const PROBLEMS: Problem[] = [
   timerStopProblem,
   sequentialStartProblem,
   timerSequentialProblem,
+  // 공개문제
+  ...PUBLIC_PROBLEMS,
 ];
 
 export const findProblem = (id: string): Problem | undefined =>
