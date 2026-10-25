@@ -40,7 +40,6 @@ export const DEVICE_SPECS: Record<DeviceKind, DeviceSpec> = {
   RELAY: {
     kind: "RELAY",
     name: "릴레이 (8핀)",
-    needsVerification: true,
     terminals: [
       { pin: "2", description: "코일" },
       { pin: "7", description: "코일" },
@@ -55,7 +54,6 @@ export const DEVICE_SPECS: Record<DeviceKind, DeviceSpec> = {
   TIMER: {
     kind: "TIMER",
     name: "타이머 (8핀, 한시 동작)",
-    needsVerification: true,
     terminals: [
       { pin: "2", description: "전원" },
       { pin: "7", description: "전원" },
