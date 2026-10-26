@@ -1,130 +1,191 @@
-import { DEVICE_GUIDES } from "../../domain/deviceGuide.ts";
 import { DEVICE_SPECS } from "../../domain/devices.ts";
-import type { DeviceInstance, DeviceKind } from "../../domain/types.ts";
+import type { DeviceInstance } from "../../domain/types.ts";
 import { lampColor } from "../ladder/LadderSymbol";
-import { BOX_HEIGHT, BOX_WIDTH, getDeviceOrigin } from "./geometry.ts";
+import {
+  BOX_HEIGHT,
+  BOX_WIDTH,
+  type DevicePlacement,
+  ITEM_HEIGHT,
+  ITEM_WIDTH,
+  isTerminalBlock,
+  socketWidthOf,
+} from "./geometry.ts";
 
-// 기구 종류별 색 띠
-const ACCENTS: Record<DeviceKind, string> = {
-  POWER: "#334155",
-  RELAY: "#0369a1",
-  TIMER: "#ea580c",
-  MC: "#0f766e",
-  EOCR: "#7c3aed",
-  FR: "#db2777",
-  FLS: "#0284c7",
-  SS: "#475569",
-  LS: "#65a30d",
-  BZ: "#b45309",
-  PB_NO: "#16a34a",
-  PB_NC: "#dc2626",
-  LAMP: "#ca8a04",
+// 소켓에 꽂힌 기구 몸통 색과 이름
+const MODULES: Record<string, { body: string; text: string; name: string }> = {
+  MC: { body: "#e5e7eb", text: "#1f2937", name: "전자접촉기" },
+  EOCR: { body: "#1e293b", text: "#f8fafc", name: "EOCR" },
+  RELAY: { body: "#dbe7f3", text: "#0f172a", name: "릴레이" },
+  TIMER: { body: "#f4efe1", text: "#1f2937", name: "타이머" },
+  FR: { body: "#f4efe1", text: "#1f2937", name: "플리커 릴레이" },
+  FLS: { body: "#e7eef0", text: "#1f2937", name: "플로트리스" },
 };
 
-const accentOf = (device: DeviceInstance): string =>
-  device.kind === "LAMP" ? lampColor(device.label) : ACCENTS[device.kind];
+// 12핀 · 8핀 소켓과 그 위에 꽂힌 기구
+function SocketDevice({ device, x, y, isOn }: { device: DeviceInstance; x: number; y: number; isOn: boolean }) {
+  const width = socketWidthOf(device);
+  const left = x + (BOX_WIDTH - width) / 2;
+  const plugged = MODULES[device.kind];
+  // 위아래 단자 번호를 가리지 않도록 가운데에 꽂는다.
+  const moduleTop = y + 52;
+  const moduleHeight = BOX_HEIGHT - 104;
+  const cx = x + BOX_WIDTH / 2;
 
-// 오른쪽 위 작은 그림: 버튼은 버튼 머리, 램프는 램프 갓, 나머지는 기호 글자
-function DeviceIcon({ device, x, y, isOn }: { device: DeviceInstance; x: number; y: number; isOn: boolean }) {
-  const accent = accentOf(device);
-  if (device.kind === "PB_NO" || device.kind === "PB_NC") {
-    return (
-      <g aria-hidden>
-        <circle cx={x} cy={y} r={15} fill="#e2e8f0" />
-        <circle cx={x} cy={y} r={11} fill={accent} />
-        <circle cx={x - 3} cy={y - 3} r={4} fill="#ffffff" opacity={0.45} />
-      </g>
-    );
-  }
-  if (device.kind === "LAMP") {
-    return (
-      <g aria-hidden>
-        {isOn && <circle cx={x} cy={y} r={22} fill={accent} opacity={0.35} />}
-        <circle cx={x} cy={y} r={15} fill="#cbd5e1" />
-        <circle cx={x} cy={y} r={11} fill={accent} opacity={isOn ? 1 : 0.35} />
-        <circle cx={x - 3} cy={y - 3} r={3.5} fill="#ffffff" opacity={0.6} />
-      </g>
-    );
-  }
-  const glyph: Partial<Record<DeviceKind, string>> = {
-    POWER: "⚡",
-    RELAY: "X",
-    TIMER: "⏱",
-    MC: "MC",
-    EOCR: "🛡",
-    FR: "FR",
-    FLS: "💧",
-    SS: "A/M",
-    LS: "LS",
-    BZ: "🔔",
-  };
   return (
-    <g aria-hidden>
-      <rect x={x - 16} y={y - 13} width={32} height={26} rx={7} fill={accent} opacity={0.12} />
-      <text
-        x={x}
-        y={y + 5}
-        textAnchor="middle"
-        fill={accent}
-        className="text-[13px] font-extrabold"
-      >
-        {glyph[device.kind]}
+    <g>
+      {/* 소켓 바닥 (검은 플라스틱) */}
+      <rect x={left} y={y + 3} width={width} height={BOX_HEIGHT} rx={6} fill="#00000033" />
+      <rect x={left} y={y} width={width} height={BOX_HEIGHT} rx={6} fill="#2b3036" stroke="#16191d" strokeWidth={1.5} />
+      {/* 단자 사이 칸막이 */}
+      <rect x={left + 6} y={y + 6} width={width - 12} height={32} rx={3} fill="#353b42" />
+      <rect x={left + 6} y={y + BOX_HEIGHT - 38} width={width - 12} height={32} rx={3} fill="#353b42" />
+
+      {/* 꽂힌 기구 */}
+      <rect
+        x={left + 10}
+        y={moduleTop}
+        width={width - 20}
+        height={moduleHeight}
+        rx={5}
+        fill={plugged.body}
+        stroke={isOn ? "#3b82f6" : "#0f172a55"}
+        strokeWidth={isOn ? 3 : 1}
+      />
+      {device.kind === "TIMER" || device.kind === "FR" ? (
+        // 시간 맞추는 다이얼
+        <g aria-hidden>
+          <circle cx={left + 34} cy={moduleTop + moduleHeight / 2} r={15} fill="#ffffff" stroke="#64748b" />
+          <line
+            x1={left + 34}
+            y1={moduleTop + moduleHeight / 2}
+            x2={left + 34 + 9}
+            y2={moduleTop + moduleHeight / 2 - 8}
+            stroke="#dc2626"
+            strokeWidth={2.5}
+            strokeLinecap="round"
+          />
+        </g>
+      ) : device.kind === "EOCR" ? (
+        // 전류 표시창
+        <g aria-hidden>
+          <rect x={left + 20} y={moduleTop + 12} width={44} height={20} rx={3} fill="#14532d" />
+          <text x={left + 42} y={moduleTop + 27} textAnchor="middle" className="fill-lime-300 text-[11px] font-bold">
+            0.0A
+          </text>
+        </g>
+      ) : (
+        // 동작 표시 창 (켜지면 주황)
+        <rect
+          x={left + 20}
+          y={moduleTop + moduleHeight / 2 - 8}
+          width={20}
+          height={16}
+          rx={2}
+          fill={isOn ? "#f97316" : "#94a3b8"}
+          aria-hidden
+        />
+      )}
+      <text x={cx + 18} y={moduleTop + moduleHeight / 2 + 1} textAnchor="middle" fill={plugged.text} className="text-[17px] font-extrabold">
+        {device.label}
+      </text>
+      <text x={cx + 18} y={moduleTop + moduleHeight / 2 + 17} textAnchor="middle" fill={plugged.text} opacity={0.7} className="text-[10px] font-semibold">
+        {DEVICE_SPECS[device.kind].needsVerification ? "⚠ 핀 번호 확인" : plugged.name}
       </text>
     </g>
   );
 }
 
-// 제어판에 붙은 기구 하나의 겉모습. 단자는 WiringBoard가 위에 그린다.
-export default function DeviceFace({ device, isOn }: { device: DeviceInstance; isOn: boolean }) {
-  const { x, y } = getDeviceOrigin(device);
-  const spec = DEVICE_SPECS[device.kind];
-  const accent = accentOf(device);
-  const isLamp = device.kind === "LAMP";
-  const glow = isOn ? (isLamp ? accent : "#3b82f6") : null;
+// 단자대 (전원 R · T, 리밋 스위치 LS)
+function TerminalBlock({ device, x, y }: { device: DeviceInstance; x: number; y: number }) {
+  const width = socketWidthOf(device);
+  const left = x + (BOX_WIDTH - width) / 2;
+  const top = y + BOX_HEIGHT - 62;
+  const count = DEVICE_SPECS[device.kind].terminals.length;
+  const title = device.kind === "POWER" ? "전원 단자대 (AC 220V)" : `${device.label} 단자대`;
 
   return (
     <g>
-      {/* 바닥 그림자 */}
-      <rect x={x} y={y + 4} width={BOX_WIDTH} height={BOX_HEIGHT} rx={16} fill="#cbd5e1" />
-      <rect
-        x={x}
-        y={y}
-        width={BOX_WIDTH}
-        height={BOX_HEIGHT}
-        rx={16}
-        fill={isOn && isLamp ? accent : "#ffffff"}
-        fillOpacity={isOn && isLamp ? 0.18 : 1}
-        stroke={glow ?? "#e2e8f0"}
-        strokeWidth={glow ? 4 : 2}
-      />
-      {/* 왼쪽 색 띠 */}
-      <path
-        d={`M ${x + 16} ${y} H ${x + 22} V ${y + BOX_HEIGHT} H ${x + 16} A 16 16 0 0 1 ${x} ${y + BOX_HEIGHT - 16} V ${y + 16} A 16 16 0 0 1 ${x + 16} ${y} Z`}
-        fill={accent}
-      />
-      <text x={x + 34} y={y + 28} className="fill-slate-900 text-[16px] font-extrabold">
-        {device.label}
+      <text x={x + BOX_WIDTH / 2} y={top - 12} textAnchor="middle" className="fill-slate-800 text-[13px] font-extrabold">
+        {title}
       </text>
-      <text x={x + 34} y={y + 47} className="fill-slate-500 text-[11px] font-medium">
-        {DEVICE_GUIDES[device.kind].shortName}
-      </text>
-      <DeviceIcon device={device} x={x + BOX_WIDTH - 26} y={y + 26} isOn={isOn} />
-
-      {spec.needsVerification && !isOn && (
-        <text x={x + 34} y={y + BOX_HEIGHT - 10} className="fill-amber-600 text-[10px] font-bold">
-          ⚠ 핀 번호 확인 필요
+      {device.kind === "LS" && (
+        <text x={x + BOX_WIDTH / 2} y={top - 30} textAnchor="middle" className="fill-slate-600 text-[11px] font-bold">
+          리밋 스위치로 가는 선
         </text>
       )}
-      {isOn && (
-        <text
-          x={x + BOX_WIDTH - 14}
-          y={y + BOX_HEIGHT - 10}
-          textAnchor="end"
-          className={`text-[12px] font-extrabold ${isLamp ? "fill-slate-900" : "fill-blue-600"}`}
-        >
-          {isLamp ? "💡 켜짐" : "⚙️ 동작 중"}
-        </text>
-      )}
+      <rect x={left} y={top + 3} width={width} height={56} rx={4} fill="#00000033" />
+      <rect x={left} y={top} width={width} height={56} rx={4} fill="#3a3f46" stroke="#16191d" strokeWidth={1.5} />
+      {/* 단자 사이 칸막이 */}
+      {Array.from({ length: count + 1 }, (_, i) => (
+        <rect key={i} x={left + 4 + i * ((width - 8) / count) - 2} y={top + 2} width={4} height={52} fill="#22262b" />
+      ))}
     </g>
   );
+}
+
+// 박스 뚜껑에 달린 기구 (푸시버튼 · 램프 · 부저 · 셀렉터 스위치)
+function OuterItem({ device, x, y, isOn }: { device: DeviceInstance; x: number; y: number; isOn: boolean }) {
+  const cx = x + ITEM_WIDTH / 2;
+  const cy = y + 72;
+  let face;
+  if (device.kind === "PB_NO" || device.kind === "PB_NC") {
+    const color = device.kind === "PB_NC" ? "#dc2626" : "#16a34a";
+    face = (
+      <g>
+        <circle cx={cx} cy={cy} r={25} fill="#cbd5e1" stroke="#64748b" strokeWidth={2} />
+        <circle cx={cx} cy={cy} r={18} fill={color} stroke="#00000044" />
+        <circle cx={cx - 5} cy={cy - 6} r={5} fill="#ffffff" opacity={0.4} />
+      </g>
+    );
+  } else if (device.kind === "LAMP") {
+    const color = lampColor(device.label);
+    face = (
+      <g>
+        {isOn && <circle cx={cx} cy={cy} r={36} fill={color} opacity={0.35} />}
+        <circle cx={cx} cy={cy} r={25} fill="#cbd5e1" stroke="#64748b" strokeWidth={2} />
+        <circle cx={cx} cy={cy} r={18} fill={color} opacity={isOn ? 1 : 0.35} />
+        <circle cx={cx - 5} cy={cy - 6} r={4} fill="#ffffff" opacity={0.6} />
+      </g>
+    );
+  } else if (device.kind === "BZ") {
+    face = (
+      <g>
+        {isOn && <circle cx={cx} cy={cy} r={34} fill="#f59e0b" opacity={0.3} />}
+        <circle cx={cx} cy={cy} r={25} fill="#1f2937" stroke="#64748b" strokeWidth={2} />
+        {[-8, 0, 8].flatMap((dx) =>
+          [-8, 0, 8].map((dy) => <circle key={`${dx},${dy}`} cx={cx + dx} cy={cy + dy} r={2} fill="#64748b" />),
+        )}
+      </g>
+    );
+  } else {
+    // 셀렉터 스위치: 검은 손잡이, 양쪽에 A · M 표시
+    face = (
+      <g>
+        <circle cx={cx} cy={cy} r={25} fill="#cbd5e1" stroke="#64748b" strokeWidth={2} />
+        <circle cx={cx} cy={cy} r={18} fill="#111827" />
+        <rect x={cx - 4} y={cy - 16} width={8} height={32} rx={3} fill="#374151" transform={`rotate(35 ${cx} ${cy})`} />
+        <text x={cx - 38} y={cy + 4} className="fill-slate-700 text-[11px] font-extrabold">A</text>
+        <text x={cx + 30} y={cy + 4} className="fill-slate-700 text-[11px] font-extrabold">M</text>
+      </g>
+    );
+  }
+
+  return (
+    <g>
+      {face}
+      {/* 이름표 */}
+      <rect x={cx - 30} y={y + ITEM_HEIGHT - 36} width={60} height={22} rx={3} fill="#ffffff" stroke="#94a3b8" />
+      <text x={cx} y={y + ITEM_HEIGHT - 20} textAnchor="middle" className="fill-slate-900 text-[12px] font-extrabold">
+        {device.label}
+      </text>
+    </g>
+  );
+}
+
+// 결선판에 붙은 기구 하나의 겉모습. 단자(나사)는 WiringBoard가 위에 그린다.
+export default function DeviceFace({ placement, isOn }: { placement: DevicePlacement; isOn: boolean }) {
+  const { device, x, y } = placement;
+  if (placement.outer) return <OuterItem device={device} x={x} y={y} isOn={isOn} />;
+  if (isTerminalBlock(device.kind)) return <TerminalBlock device={device} x={x} y={y} />;
+  return <SocketDevice device={device} x={x} y={y} isOn={isOn} />;
 }
