@@ -69,6 +69,49 @@ test("routes every reference wire with only straight horizontal and vertical run
   }
 });
 
+test("buttons, lamps and buzzers go in the outer box below the control panel", async () => {
+  const { getBoardLayout } = await import("../src/features/board/geometry.ts");
+  const problem = PROBLEMS.find(({ id }) => id === "public-01");
+  const layout = getBoardLayout(problem);
+  const bottom = layout.panel.y + layout.panel.height;
+  for (const placement of layout.placements.values()) {
+    const outer = ["PB_NO", "PB_NC", "LAMP", "BZ", "SS"].includes(placement.device.kind);
+    assert.equal(placement.outer, outer, placement.device.id);
+    assert.ok(outer ? placement.y > bottom : placement.y < bottom, placement.device.id);
+  }
+  assert.equal(layout.outerBox.slots, 8);
+});
+
+test("wires to the outer box all pass through the one conduit", async () => {
+  const { getBoardLayout, getTerminalAnchors, routeWire } = await import("../src/features/board/geometry.ts");
+  const problem = PROBLEMS.find(({ id }) => id === "public-17");
+  const layout = getBoardLayout(problem);
+  const anchors = getTerminalAnchors(problem);
+  const bottom = layout.panel.y + layout.panel.height;
+  const route = routeWire(anchors.get("MC1.6"), anchors.get("PB1.2"), 0);
+  // 제어함 아래 경계를 넘는 구간은 전선관(가운데) 근처에만 있다.
+  for (let i = 1; i < route.length; i += 1) {
+    const [p, q] = [route[i - 1], route[i]];
+    if (Math.min(p.y, q.y) < bottom && Math.max(p.y, q.y) > bottom) {
+      assert.ok(Math.abs(p.x - layout.conduitX) <= 20);
+    }
+  }
+});
+
+test("bundles of wires get cable ties", async () => {
+  const { getBoardLayout, getCableTies, getTerminalAnchors, routeWire } = await import(
+    "../src/features/board/geometry.ts"
+  );
+  const problem = PROBLEMS.find(({ id }) => id === "public-17");
+  const anchors = getTerminalAnchors(problem);
+  const wires = problem.answerNets.flatMap((net) =>
+    net.slice(1).map((terminal, i) => [net[i], terminal]),
+  );
+  const routes = wires.map(([a, b], index) => routeWire(anchors.get(a), anchors.get(b), index));
+  assert.ok(getCableTies(routes, getBoardLayout(problem)).length > 0);
+  assert.deepEqual(getCableTies([], getBoardLayout(problem)), []);
+});
+
 test("two-row devices send top terminals up and bottom terminals down", async () => {
   const { getTerminalAnchors } = await import("../src/features/board/geometry.ts");
   const problem = PROBLEMS.find(({ id }) => id === "self-holding");
