@@ -2,7 +2,8 @@ import type { DeviceKind, DeviceSpec, TerminalRef } from "./types.ts";
 
 // 기구별 단자 정의. 전기기능사 실기 공개문제 회로도의 핀 번호를 따른다.
 // MC · EOCR은 12핀 소켓, 릴레이 · 타이머 · FR · FLS는 8핀 소켓이다.
-// FR · FLS처럼 공개문제만으로 확실하지 않은 기구는 needsVerification으로 표시한다.
+// 핀 번호는 공개문제 릴레이 핀 번호표(접점 순서: 공통 - a - b)와 맞췄다.
+// 시험장 기구와 다를 수 있는 기구는 needsVerification으로 표시한다.
 export const DEVICE_SPECS: Record<DeviceKind, DeviceSpec> = {
   POWER: {
     kind: "POWER",
@@ -15,11 +16,12 @@ export const DEVICE_SPECS: Record<DeviceKind, DeviceSpec> = {
   // 주회로: 3상 전원 단자대 → MCCB → (EOCR · MC 주접점) → 전동기 단자대
   SUPPLY: {
     kind: "SUPPLY",
-    name: "주회로 전원 (3상 R · S · T)",
+    name: "주회로 전원 (3상 L1 · L2 · L3 · PE)",
     terminals: [
-      { pin: "R", description: "3상 전원 R상" },
-      { pin: "S", description: "3상 전원 S상" },
-      { pin: "T", description: "3상 전원 T상" },
+      { pin: "L1", description: "3상 전원 L1상" },
+      { pin: "L2", description: "3상 전원 L2상" },
+      { pin: "L3", description: "3상 전원 L3상" },
+      { pin: "PE", description: "보호 접지" },
     ],
   },
   // 배선용 차단기 3극: 윗줄 전원 쪽 1 · 3 · 5, 아랫줄 부하 쪽 2 · 4 · 6
@@ -28,21 +30,34 @@ export const DEVICE_SPECS: Record<DeviceKind, DeviceSpec> = {
     name: "배선용 차단기 (MCCB, 3극)",
     perRow: 3,
     terminals: [
-      { pin: "1", description: "전원 쪽 R상 (1-2)" },
-      { pin: "3", description: "전원 쪽 S상 (3-4)" },
-      { pin: "5", description: "전원 쪽 T상 (5-6)" },
-      { pin: "2", description: "부하 쪽 R상 (1-2)" },
-      { pin: "4", description: "부하 쪽 S상 (3-4)" },
-      { pin: "6", description: "부하 쪽 T상 (5-6)" },
+      { pin: "1", description: "전원 쪽 L1상 (1-2)" },
+      { pin: "3", description: "전원 쪽 L2상 (3-4)" },
+      { pin: "5", description: "전원 쪽 L3상 (5-6)" },
+      { pin: "2", description: "부하 쪽 L1상 (1-2)" },
+      { pin: "4", description: "부하 쪽 L2상 (3-4)" },
+      { pin: "6", description: "부하 쪽 L3상 (5-6)" },
+    ],
+  },
+  // 제어회로용 퓨즈 2극: MCCB 부하 쪽 L1 · L2에서 받아 제어회로로 보낸다.
+  FUSE: {
+    kind: "FUSE",
+    name: "퓨즈 (F, 2극)",
+    perRow: 2,
+    terminals: [
+      { pin: "1", description: "전원 쪽 L1 (1-3)" },
+      { pin: "2", description: "전원 쪽 L2 (2-4)" },
+      { pin: "3", description: "제어회로 쪽 L1 (1-3, 회로도 맨 위 선)" },
+      { pin: "4", description: "제어회로 쪽 L2 (2-4, 회로도 맨 아래 선)" },
     ],
   },
   MOTOR: {
     kind: "MOTOR",
-    name: "전동기 단자대 (U · V · W)",
+    name: "전동기 단자대 (U · V · W · PE)",
     terminals: [
-      { pin: "U", description: "전동기 U (R상이 들어옴)" },
-      { pin: "V", description: "전동기 V (S상이 들어옴)" },
-      { pin: "W", description: "전동기 W (T상이 들어옴)" },
+      { pin: "U", description: "전동기 U (L1상이 들어옴)" },
+      { pin: "V", description: "전동기 V (L2상이 들어옴)" },
+      { pin: "W", description: "전동기 W (L3상이 들어옴)" },
+      { pin: "PE", description: "전동기 접지" },
     ],
   },
   // 8핀 소켓: 윗줄 1 · 2 · 3 · 4, 아랫줄 8 · 7 · 6 · 5 (소켓 둘레 순서)
@@ -112,14 +127,13 @@ export const DEVICE_SPECS: Record<DeviceKind, DeviceSpec> = {
       { pin: "8", description: "주회로 출력 (2-8)" },
       { pin: "9", description: "주회로 출력 (3-9)" },
       { pin: "10", description: "접점 공통 (10-4 b접점, 10-5 a접점)" },
-      { pin: "11", description: "사용하지 않음" },
+      { pin: "11", description: "접점 공통 (10번 대신 쓰는 제품도 있음, 앱에서는 사용하지 않음)" },
       { pin: "12", description: "전원 (6-12)" },
     ],
   },
   FR: {
     kind: "FR",
     name: "플리커 릴레이 (FR, 8핀)",
-    needsVerification: true,
     terminals: [
       { pin: "1", description: "사용하지 않음" },
       { pin: "2", description: "전원" },
@@ -134,14 +148,13 @@ export const DEVICE_SPECS: Record<DeviceKind, DeviceSpec> = {
   FLS: {
     kind: "FLS",
     name: "플로트리스 스위치 (FLS, 8핀)",
-    needsVerification: true,
     terminals: [
-      { pin: "1", description: "전극 E3 (공통 · 접지)" },
-      { pin: "2", description: "사용하지 않음" },
-      { pin: "3", description: "출력 접점 (4-3)" },
-      { pin: "4", description: "출력 접점 공통 (4-3)" },
-      { pin: "8", description: "전극 E1" },
-      { pin: "7", description: "전극 E2" },
+      { pin: "1", description: "센서 E3 (7-8-1)" },
+      { pin: "2", description: "출력 b접점 (4-2)" },
+      { pin: "3", description: "출력 a접점 (4-3)" },
+      { pin: "4", description: "출력 접점 공통 (4-3 a, 4-2 b)" },
+      { pin: "8", description: "센서 E2 (7-8-1)" },
+      { pin: "7", description: "센서 E1 (7-8-1)" },
       { pin: "6", description: "전원" },
       { pin: "5", description: "전원" },
     ],

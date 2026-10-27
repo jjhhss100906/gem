@@ -1,7 +1,9 @@
 import { a, b, coil, h, lamp, v } from "../schematic/draw.ts";
+import { fuseControlPower } from "../schematic/main.ts";
 import { fromSchematic, placeDevices } from "./define.ts";
 
 // 주회로: 전동기 1대 — 3상 전원 → MCCB → EOCR → MC 주접점 → 전동기
+// 공개문제처럼 제어회로 전원은 MCCB 부하 쪽 L1 · L2에서 퓨즈(F)를 거쳐 받는다.
 //
 // 동작
 // - 제어회로는 시험형 자기유지 회로와 같다. PB1로 MC가 켜져 자기유지되고 RL이 켜진다.
@@ -12,11 +14,11 @@ export const mainMotorProblem = fromSchematic({
   level: 3,
   title: "주회로: 전동기 1대",
   description:
-    "제어회로(자기유지)에 주회로를 더했어요. 주회로는 R · S · T 세 상을 MCCB → EOCR → MC 주접점 → 전동기 단자대 순서로, 상 순서를 지켜 이어요. PB1을 누르면 MC가 붙어 전동기가 돌아요.",
+    "제어회로(자기유지)에 주회로를 더했어요. 주회로는 L1 · L2 · L3 세 상을 MCCB → EOCR → MC 주접점 → 전동기 단자대 순서로, 상 순서를 지켜 이어요. 제어회로 전원은 MCCB 2 · 4에서 퓨즈 F를 거쳐 받아요. 접지(PE)도 잊지 마세요.",
   devices: placeDevices([
-    ["POWER", "POWER", "전원"],
-    ["SUPPLY", "SUPPLY", "주회로 전원"],
+    ["SUPPLY", "SUPPLY", "전원"],
     ["MCCB", "MCCB", "MCCB"],
+    ["F", "FUSE", "F"],
     ["EOCR", "EOCR", "EOCR"],
     ["MC", "MC", "MC"],
     ["M", "MOTOR", "M (전동기)"],
@@ -32,11 +34,13 @@ export const mainMotorProblem = fromSchematic({
       {
         kind: "MCCB",
         ref: "MCCB",
+        tap: "F",
         next: [{ kind: "EOCR", ref: "EOCR", next: [{ kind: "MC", ref: "MC", next: [{ kind: "MOTOR", ref: "M" }] }] }],
       },
     ],
   },
   schematic: {
+    power: fuseControlPower("F"),
     width: 10,
     height: 8,
     parts: [

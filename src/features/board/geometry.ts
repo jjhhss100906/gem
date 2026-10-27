@@ -36,9 +36,9 @@ export interface Point {
 const OUTER_KINDS: ReadonlySet<DeviceKind> = new Set(["PB_NO", "PB_NC", "LAMP", "BZ", "SS"]);
 export const isOuterDevice = (device: DeviceInstance): boolean => OUTER_KINDS.has(device.kind);
 
-// 제어함 안 기구 줄: 전원 · MCCB · EOCR · MC가 맨 위, 릴레이 · 타이머류가 가운데,
+// 제어함 안 기구 줄: 전원 · MCCB · 퓨즈 · EOCR · MC가 맨 위, 릴레이 · 타이머류가 가운데,
 // LS · 전동기 단자대가 맨 아래
-const TOP_KINDS: ReadonlySet<DeviceKind> = new Set(["POWER", "SUPPLY", "MCCB", "EOCR", "MC"]);
+const TOP_KINDS: ReadonlySet<DeviceKind> = new Set(["POWER", "SUPPLY", "MCCB", "FUSE", "EOCR", "MC"]);
 const BOTTOM_KINDS: ReadonlySet<DeviceKind> = new Set(["LS", "MOTOR"]);
 const panelGroupOf = (kind: DeviceKind): number => {
   if (TOP_KINDS.has(kind)) return 0;

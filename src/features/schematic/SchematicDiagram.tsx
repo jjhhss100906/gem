@@ -169,6 +169,7 @@ export default function SchematicDiagram({
   const height = PAD_Y * 2 + schematic.height * UNIT;
   const top = px([0, 0]);
   const bottom = px([0, schematic.height]);
+  const [topLabel, bottomLabel] = schematic.power?.labels ?? ["R", "T"];
 
   return (
     <svg
@@ -192,10 +193,10 @@ export default function SchematicDiagram({
         })}
       </g>
       <text x={top.x - 10} y={top.y + 4} textAnchor="end" className="fill-slate-900 text-[13px] font-bold">
-        R
+        {topLabel}
       </text>
       <text x={bottom.x - 10} y={bottom.y + 4} textAnchor="end" className="fill-slate-900 text-[13px] font-bold">
-        T
+        {bottomLabel}
       </text>
       {schematic.parts.map((part, index) => (
         <PartSymbol key={index} part={part} active={getState?.(part)} />

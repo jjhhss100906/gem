@@ -5,7 +5,8 @@ import { referenceWires } from "../src/domain/schematic/nets.ts";
 import { answerNetsOf, schematicProblems } from "../src/domain/schematic/nets.ts";
 
 // 공개문제 회로를 회로도대로(정답대로) 이은 뒤 입력을 차례로 넣고, 켜진 것을 본다.
-// EOCR 전원은 늘 켜져 있으니 뺀다.
+// EOCR 전원은 늘 켜져 있으니 뺀다. 주회로도 정답대로 이었으니 MC1이 켜져 있으면 M1이,
+// MC2가 켜져 있으면 M2가 돌아야 한다. 이를 확인한 뒤 전동기도 뺀다.
 export const runPublic = (problem, steps) => {
   const wires = referenceWires(problem.answerNets);
   let energized = new Set();
@@ -19,8 +20,11 @@ export const runPublic = (problem, steps) => {
       flickerOn: step.flickerOn ?? false,
     };
     energized = simulateBoard(problem, wires, inputs, energized).energized;
+    for (const [mc, motor] of [["MC1", "M1"], ["MC2", "M2"]]) {
+      assert.equal(energized.has(motor), energized.has(mc), `${problem.id}: ${mc} → ${motor}`);
+    }
   }
-  return [...energized].filter((id) => id !== "EOCR").sort();
+  return [...energized].filter((id) => !["EOCR", "M1", "M2"].includes(id)).sort();
 };
 
 test("public 01: auto, manual and trip behave as described", async () => {

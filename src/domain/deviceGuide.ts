@@ -28,14 +28,31 @@ export const DEVICE_GUIDES: Record<DeviceKind, DeviceGuide> = {
     ],
   },
   SUPPLY: {
-    shortName: "주회로 전원 (R · S · T)",
+    shortName: "전원 (L1 · L2 · L3 · PE)",
     summary: "전동기를 돌리는 3상 전기가 들어오는 단자대예요.",
     details: [
-      "제어회로 전원(R · T)과 달리 R · S · T 세 상이 들어와요.",
-      "주회로는 여기서 시작해서 MCCB → EOCR → MC 주접점 → 전동기 단자대 순서로 이어요.",
+      "L1 · L2 · L3 세 상과 접지 PE가 들어와요. 예전 책에서는 R · S · T라고도 불러요.",
+      "공개문제 주회로는 여기서 MCCB → EOCR → MC1 · MC2 → 전동기 단자대 순서로 이어요.",
+      "PE(접지)는 전동기 단자대의 PE마다 이어요.",
     ],
-    terminalGroups: [{ pins: "R · S · T", role: "3상 전원" }],
-    tip: "세 상의 순서(R · S · T)를 끝까지 지켜야 전동기가 바른 방향으로 돌아요.",
+    terminalGroups: [
+      { pins: "L1 · L2 · L3", role: "3상 전원" },
+      { pins: "PE", role: "보호 접지 (전동기 PE로)" },
+    ],
+    tip: "세 상의 순서(L1 · L2 · L3)를 끝까지 지켜야 전동기가 바른 방향으로 돌아요.",
+  },
+  FUSE: {
+    shortName: "퓨즈 (제어회로용)",
+    summary: "제어회로로 가는 전기를 지켜 주는 퓨즈예요. 너무 큰 전류가 흐르면 끊어져요.",
+    details: [
+      "MCCB 부하 쪽 L1(2번) · L2(4번)를 퓨즈 윗줄 1 · 2로 받아요.",
+      "아랫줄 3 · 4가 제어회로의 맨 위 선(L1)과 맨 아래 선(L2)이 돼요.",
+      "그래서 MCCB를 내리면 제어회로도 함께 꺼져요.",
+    ],
+    terminalGroups: [
+      { pins: "1 · 2", role: "MCCB에서 들어오는 L1 · L2" },
+      { pins: "3 · 4", role: "제어회로로 나가는 L1 · L2" },
+    ],
   },
   MCCB: {
     shortName: "배선용 차단기",
@@ -43,10 +60,11 @@ export const DEVICE_GUIDES: Record<DeviceKind, DeviceGuide> = {
     details: [
       "윗줄 1 · 3 · 5가 전원 쪽, 아랫줄 2 · 4 · 6이 부하 쪽이에요.",
       "손잡이를 올리면 1-2, 3-4, 5-6이 한꺼번에 붙어요.",
+      "부하 쪽 2 · 4에서 퓨즈(F)를 거쳐 제어회로 전원도 뽑아요.",
     ],
     terminalGroups: [
-      { pins: "1 · 3 · 5", role: "전원 쪽 (R · S · T)" },
-      { pins: "2 · 4 · 6", role: "부하 쪽 (R · S · T)" },
+      { pins: "1 · 3 · 5", role: "전원 쪽 (L1 · L2 · L3)" },
+      { pins: "2 · 4 · 6", role: "부하 쪽 (L1 · L2 · L3)" },
     ],
     tip: "홀수는 들어오고 짝수는 나가요. 1→2, 3→4, 5→6으로 짝이에요.",
   },
@@ -54,11 +72,15 @@ export const DEVICE_GUIDES: Record<DeviceKind, DeviceGuide> = {
     shortName: "전동기 단자대",
     summary: "전동기(모터)로 가는 선을 잇는 단자대예요. 시험장에서는 모터 대신 단자대까지만 이어요.",
     details: [
-      "U · V · W에 R · S · T 상이 차례로 들어가야 해요.",
+      "U · V · W에 L1 · L2 · L3 상이 차례로 들어가야 해요. 공개문제에서는 M1이 U1 · V1 · W1, M2가 U2 · V2 · W2예요.",
       "세 상 중 두 개가 바뀌면 전동기가 거꾸로 돌아요.",
+      "PE는 전원 단자대의 PE와 이어요 (접지).",
     ],
-    terminalGroups: [{ pins: "U · V · W", role: "전동기 (R · S · T 상)" }],
-    tip: "R-U, S-V, T-W로 짝지어 외우면 쉬워요.",
+    terminalGroups: [
+      { pins: "U · V · W", role: "전동기 (L1 · L2 · L3 상)" },
+      { pins: "PE", role: "접지" },
+    ],
+    tip: "L1-U, L2-V, L3-W로 짝지어 외우면 쉬워요.",
   },
   RELAY: {
     shortName: "릴레이",
@@ -148,15 +170,17 @@ export const DEVICE_GUIDES: Record<DeviceKind, DeviceGuide> = {
     summary: "물탱크의 전극으로 수위를 감지해서 접점을 바꾸는 기구예요. 펌프를 자동으로 돌릴 때 써요.",
     details: [
       "6-5가 전원이에요.",
-      "전극 E1 · E2 · E3를 물탱크에 넣고, 수위에 따라 출력 접점 4-3이 바뀌어요.",
+      "센서 E1 · E2 · E3(7 · 8 · 1번)를 물탱크에 넣고, 수위에 따라 출력 접점이 바뀌어요.",
+      "4번이 공통이고, 4-3은 a접점, 4-2는 b접점이에요.",
       "공개문제에서는 셀렉터를 자동(A)에 두었을 때 FLS 4-3이 회로를 움직여요.",
     ],
     terminalGroups: [
       { pins: "6 - 5", role: "전원" },
-      { pins: "4 - 3", role: "출력 접점" },
-      { pins: "8 · 7 · 1", role: "전극 E1 · E2 · E3" },
+      { pins: "4 - 3", role: "출력 a접점" },
+      { pins: "4 - 2", role: "출력 b접점" },
+      { pins: "7 · 8 · 1", role: "센서 E1 · E2 · E3" },
     ],
-    tip: "전극 번호(8 · 7 · 1)는 제품마다 다를 수 있으니 시험장 기구의 결선도를 꼭 확인하세요.",
+    tip: "공개문제 핀 번호표: 전원 6-5, 접점 4-3-2, 센서 7-8-1 (접점 순서는 공통 - a - b).",
   },
   SS: {
     shortName: "셀렉터 (자동 A · 수동 M)",

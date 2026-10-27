@@ -1,6 +1,6 @@
 import { DEVICE_INTERNALS, type InternalContact } from "./deviceInternals.ts";
 import { toTerminalRef } from "./devices.ts";
-import { STAGE_PINS, SUPPLY_PINS } from "./schematic/main.ts";
+import { EARTH_PIN, STAGE_PINS, SUPPLY_PINS } from "./schematic/main.ts";
 import { DEFAULT_SELECTOR, type SimulationInputs } from "./simulate.ts";
 import type { DeviceInstance, TerminalRef, Wire } from "./types.ts";
 
@@ -52,6 +52,16 @@ function isContactClosed(
   return contact.normally === "NO" ? actuated : !actuated;
 }
 
+// 제어회로 전원의 두 단자. 제어 전원 단자대(R · T)가 없으면 주회로 전원의 L1 · L2를 쓴다
+// (공개문제처럼 MCCB 뒤에서 퓨즈를 거쳐 받는 경우).
+function controlSource(problem: SimCircuit): [TerminalRef, TerminalRef] | null {
+  const power = problem.devices.find(({ kind }) => kind === "POWER");
+  if (power) return [toTerminalRef(power.id, "R"), toTerminalRef(power.id, "T")];
+  const supply = problem.devices.find(({ kind }) => kind === "SUPPLY");
+  if (supply) return [toTerminalRef(supply.id, SUPPLY_PINS[0]), toTerminalRef(supply.id, SUPPLY_PINS[1])];
+  return null;
+}
+
 // 이전 여자 상태로 접점을 판단해 전기 길을 묶고, 새로 여자되는 기구를 구한다.
 function evaluate(
   problem: SimCircuit,
@@ -76,9 +86,9 @@ function evaluate(
     }
   }
 
-  const power = problem.devices.find(({ kind }) => kind === "POWER");
-  const rootR = power ? unionFind.find(toTerminalRef(power.id, "R")) : null;
-  const rootT = power ? unionFind.find(toTerminalRef(power.id, "T")) : null;
+  const source = controlSource(problem);
+  const rootR = source ? unionFind.find(source[0]) : null;
+  const rootT = source ? unionFind.find(source[1]) : null;
   const shorted = rootR !== null && rootR === rootT;
 
   const next = new Set<string>();
@@ -95,11 +105,13 @@ function evaluate(
   }
 
   // 주회로: U · V · W에 서로 다른 상이 모두 들어오면 전동기가 돈다.
+  // 상끼리, 또는 상과 접지(PE)가 바로 이어지면 단락이다.
   const supply = problem.devices.find(({ kind }) => kind === "SUPPLY");
   const phaseRoots = supply
     ? SUPPLY_PINS.map((pin) => unionFind.find(toTerminalRef(supply.id, pin)))
     : [];
-  const mainShorted = new Set(phaseRoots).size < phaseRoots.length;
+  const earthRoots = supply ? [unionFind.find(toTerminalRef(supply.id, EARTH_PIN))] : [];
+  const mainShorted = new Set([...phaseRoots, ...earthRoots]).size < phaseRoots.length + earthRoots.length;
   const reversed = new Set<string>();
   if (supply && !mainShorted) {
     for (const device of problem.devices.filter(({ kind }) => kind === "MOTOR")) {
@@ -162,10 +174,9 @@ function currentPathTerminals(
   energized: ReadonlySet<string>,
 ): Set<TerminalRef> {
   const keep = new Set<TerminalRef>();
-  const power = problem.devices.find(({ kind }) => kind === "POWER");
-  if (!power || energized.size === 0) return keep;
-  keep.add(toTerminalRef(power.id, "R"));
-  keep.add(toTerminalRef(power.id, "T"));
+  const source = controlSource(problem);
+  if (!source || energized.size === 0) return keep;
+  for (const terminal of source) keep.add(terminal);
   const supply = problem.devices.find(({ kind }) => kind === "SUPPLY");
   for (const device of problem.devices) {
     if (!energized.has(device.id)) continue;

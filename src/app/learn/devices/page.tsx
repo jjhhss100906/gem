@@ -25,6 +25,7 @@ const ORDER: DeviceKind[] = [
   "BZ",
   "SUPPLY",
   "MCCB",
+  "FUSE",
   "MOTOR",
 ];
 

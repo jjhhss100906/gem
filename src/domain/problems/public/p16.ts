@@ -1,7 +1,8 @@
 import { a, b, coil, h, lamp, ta, tb, v } from "../../schematic/draw.ts";
 import { fromSchematic, placeDevices } from "../define.ts";
+import { EXAM_CONTROL_POWER, EXAM_MAIN, EXAM_MAIN_DEVICES } from "../examMain.ts";
 
-// 전기기능사 실기 공개문제 16번 (제어회로)
+// 전기기능사 실기 공개문제 16번 (제어회로 + 공통 주회로)
 //
 // 동작 (맨 위 선에 EOCR 10-4와 PB0이 차례로 들어간다)
 // - 트립: EOCR 10-5 → YL
@@ -16,7 +17,7 @@ export const public16Problem = fromSchematic({
   description:
     "PB1로 MC1(RL)과 X1을 켜고 자기유지해요. 리밋 스위치 LS1이 눌리면 T1이 시간을 세서, 시간이 지나면 PB1 없이도 MC1이 켜져요. PB2는 T1이 동작 중일 때만 MC2(GL)를 켜고, LS2로 T2가 시간을 다 세면 MC2가 멈추고 WL이 켜져요. EOCR이 트립되면 YL이 켜져요.",
   devices: placeDevices([
-    ["POWER", "POWER", "전원"],
+    ...EXAM_MAIN_DEVICES,
     ["EOCR", "EOCR", "EOCR"],
     ["X1", "RELAY", "X1"],
     ["X2", "RELAY", "X2"],
@@ -34,7 +35,9 @@ export const public16Problem = fromSchematic({
     ["WL", "LAMP", "WL"],
     ["YL", "LAMP", "YL"],
   ]),
+  main: EXAM_MAIN,
   schematic: {
+    power: EXAM_CONTROL_POWER,
     width: 28,
     height: 14,
     parts: [

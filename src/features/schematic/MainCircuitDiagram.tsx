@@ -1,4 +1,11 @@
-import { STAGE_PINS, SUPPLY_PINS, type MainCircuit, type MainStage } from "../../domain/schematic/main.ts";
+import {
+  EARTH_PIN,
+  FUSE_PINS,
+  STAGE_PINS,
+  SUPPLY_PINS,
+  type MainCircuit,
+  type MainStage,
+} from "../../domain/schematic/main.ts";
 
 // 3상 주회로 그림 (SVG 좌표). 세 상(R · S · T)을 나란한 세로선으로 그리고,
 // 단마다 위에서 아래로 MCCB → EOCR → MC 주접점 → 전동기를 놓는다. 갈래가 나뉘면 옆으로 벌린다.
@@ -9,6 +16,8 @@ const TOP = 34;
 const POLE = 72;
 const LINK = 46;
 const MOTOR_RADIUS = 30;
+// 제어회로용 퓨즈를 뽑는 갈래가 오른쪽으로 차지하는 폭
+const TAP_WIDTH = 120;
 const STROKE = "#334155";
 const ON = "#16a34a";
 const OFF = "#94a3b8";
@@ -44,7 +53,10 @@ function place(stages: readonly MainStage[], firstLeaf: number, depth: number): 
   });
 }
 
-const depthOf = (stages: readonly MainStage[]): number =>
+const hasTap = (stages: readonly MainStage[]): boolean =>
+  stages.some((stage) => stage.tap !== undefined || hasTap(stage.next ?? []));
+
+const depthOf =(stages: readonly MainStage[]): number =>
   stages.length === 0 ? 0 : 1 + Math.max(...stages.map((stage) => depthOf(stage.next ?? [])));
 
 // 앞 단 아래(bottom)에서 뒤 단들 위까지 세 상을 잇는 선. 갈래가 있으면 상마다 가로 모선을 둔다.
@@ -206,6 +218,33 @@ function Stage({ placed, active }: { placed: Placed; active: boolean | undefined
   );
 }
 
+// 단 아래에서 L1 · L2를 오른쪽으로 뽑아 퓨즈를 거쳐 제어회로로 보낸다.
+function FuseTap({ cx, bottom, fuse }: { cx: number; bottom: number; fuse: string }) {
+  const fuseX = phaseX(cx, 2) + 44;
+  const end = fuseX + 34;
+  return (
+    <g>
+      <title>{`${fuse} ${FUSE_PINS.in.map((pin, i) => `${pin}-${FUSE_PINS.out[i]}`).join(" · ")} → 제어회로`}</title>
+      {[0, 1].map((phase) => {
+        const y = bottom + 14 + phase * 10;
+        return (
+          <g key={phase}>
+            <line x1={phaseX(cx, phase)} y1={y} x2={end} y2={y} />
+            <rect x={fuseX - 9} y={y - 4} width={18} height={8} fill="#ffffff" strokeWidth={1.5} />
+            <circle cx={phaseX(cx, phase)} cy={y} r={3.5} fill={STROKE} stroke="none" />
+            <text x={end + 4} y={y + 4} stroke="none" className="fill-slate-700 text-[10px] font-bold">
+              {`제어 ${SUPPLY_PINS[phase]}`}
+            </text>
+          </g>
+        );
+      })}
+      <text x={fuseX} y={bottom + 8} textAnchor="middle" stroke="none" className="fill-slate-800 text-[11px] font-bold">
+        {fuse}
+      </text>
+    </g>
+  );
+}
+
 function Tree({ nodes, getState }: { nodes: Placed[]; getState?: StageStateFn }) {
   return (
     <>
@@ -213,6 +252,7 @@ function Tree({ nodes, getState }: { nodes: Placed[]; getState?: StageStateFn })
         <g key={node.stage.ref}>
           <Stage placed={node} active={getState?.(node.stage)} />
           <Links cx={node.cx} bottom={node.top + POLE} next={node.children} />
+          {node.stage.tap && <FuseTap cx={node.cx} bottom={node.top + POLE} fuse={node.stage.tap} />}
           <Tree nodes={node.children} getState={getState} />
         </g>
       ))}
@@ -232,8 +272,8 @@ export default function MainCircuitDiagram({
   const leaves = Math.max(1, leavesOf(main.next));
   const nodes = place(main.next, 0, 0);
   const supplyX = PAD_X + (leaves / 2) * COLUMN;
-  const width = PAD_X + leaves * COLUMN + 16;
-  const height = stageTop(depthOf(main.next) - 1) + POLE + 26;
+  const width = PAD_X + leaves * COLUMN + 16 + (hasTap(main.next) ? TAP_WIDTH : 0);
+  const height = stageTop(depthOf(main.next) - 1) + POLE + 44;
 
   return (
     <svg
@@ -262,6 +302,9 @@ export default function MainCircuitDiagram({
         <Links cx={supplyX} bottom={TOP} next={nodes} />
         <Tree nodes={nodes} getState={getState} />
       </g>
+      <text x={12} y={height - 10} className="fill-slate-500 text-[11px] font-bold">
+        {`접지: 전원 ${EARTH_PIN} → 전동기 단자대 ${EARTH_PIN}마다`}
+      </text>
     </svg>
   );
 }

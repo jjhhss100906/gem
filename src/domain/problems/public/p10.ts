@@ -1,7 +1,8 @@
 import { a, b, coil, h, lamp, ta, v } from "../../schematic/draw.ts";
 import { fromSchematic, placeDevices } from "../define.ts";
+import { EXAM_CONTROL_POWER, EXAM_MAIN, EXAM_MAIN_DEVICES } from "../examMain.ts";
 
-// 전기기능사 실기 공개문제 10번 (제어회로)
+// 전기기능사 실기 공개문제 10번 (제어회로 + 공통 주회로)
 //
 // 동작 (맨 위 선에 EOCR 10-4와 PB0이 차례로 들어간다)
 // - 트립: EOCR 10-5 → YL
@@ -15,7 +16,7 @@ export const public10Problem = fromSchematic({
   description:
     "PB1로 X1, PB2로 X2를 켜고 각각 자기유지해요. 리밋 스위치(LS1 · LS2)가 눌리면 타이머가 시간을 세고, 시간이 지나면 MC1(RL) · MC2(GL)가 켜져요. MC가 켜지기 전까지는 WL이 켜져 있어요. EOCR이 트립되면 YL이 켜져요.",
   devices: placeDevices([
-    ["POWER", "POWER", "전원"],
+    ...EXAM_MAIN_DEVICES,
     ["EOCR", "EOCR", "EOCR"],
     ["X1", "RELAY", "X1"],
     ["X2", "RELAY", "X2"],
@@ -33,7 +34,9 @@ export const public10Problem = fromSchematic({
     ["WL", "LAMP", "WL"],
     ["YL", "LAMP", "YL"],
   ]),
+  main: EXAM_MAIN,
   schematic: {
+    power: EXAM_CONTROL_POWER,
     width: 28,
     height: 14,
     parts: [

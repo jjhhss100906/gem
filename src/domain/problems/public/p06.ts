@@ -1,7 +1,8 @@
 import { a, b, buzzer, coil, fa, fb, h, lamp, sel, ta, tb, v } from "../../schematic/draw.ts";
 import { fromSchematic, placeDevices } from "../define.ts";
+import { EXAM_CONTROL_POWER, EXAM_MAIN, EXAM_MAIN_DEVICES } from "../examMain.ts";
 
-// 전기기능사 실기 공개문제 6번 (제어회로)
+// 전기기능사 실기 공개문제 6번 (제어회로 + 공통 주회로)
 //
 // 동작
 // - 트립: EOCR 10-5 → YL · BZ 동시 동작
@@ -17,7 +18,7 @@ export const public06Problem = fromSchematic({
   uncertain:
     "작은 그림에서 옮겨서 확신이 낮아요. 특히 X 8-6 뒤 갈림점(RL · GL · FR · MC1 · MC2)의 연결을 시험지와 꼭 비교해 주세요.",
   devices: placeDevices([
-    ["POWER", "POWER", "전원"],
+    ...EXAM_MAIN_DEVICES,
     ["EOCR", "EOCR", "EOCR"],
     ["FLS", "FLS", "FLS"],
     ["SS", "SS", "SS (A · M)"],
@@ -33,7 +34,9 @@ export const public06Problem = fromSchematic({
     ["YL", "LAMP", "YL"],
     ["BZ", "BZ", "BZ"],
   ]),
+  main: EXAM_MAIN,
   schematic: {
+    power: EXAM_CONTROL_POWER,
     width: 24,
     height: 14,
     parts: [

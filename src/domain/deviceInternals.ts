@@ -37,6 +37,13 @@ export const DEVICE_INTERNALS: Record<DeviceKind, DeviceInternals> = {
   },
   // 전동기는 U · V · W에 서로 다른 상이 모두 들어오면 돈다 (boardSimulate에서 판단).
   MOTOR: { contacts: [] },
+  // 퓨즈는 끊어지지 않는 한 늘 이어져 있다.
+  FUSE: {
+    contacts: [
+      { pins: ["1", "3"], normally: "NO", always: true },
+      { pins: ["2", "4"], normally: "NO", always: true },
+    ],
+  },
   RELAY: {
     contacts: [
       { pins: ["1", "3"], normally: "NO" },
@@ -83,7 +90,10 @@ export const DEVICE_INTERNALS: Record<DeviceKind, DeviceInternals> = {
     load: ["2", "7"],
   },
   FLS: {
-    contacts: [{ pins: ["4", "3"], normally: "NO", level: true }],
+    contacts: [
+      { pins: ["4", "3"], normally: "NO", level: true },
+      { pins: ["4", "2"], normally: "NC", level: true },
+    ],
     load: ["6", "5"],
   },
   SS: {

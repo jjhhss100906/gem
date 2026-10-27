@@ -1,7 +1,8 @@
 import { a, b, buzzer, coil, fa, fb, h, lamp, sel, ta, tb, v } from "../../schematic/draw.ts";
 import { fromSchematic, placeDevices } from "../define.ts";
+import { EXAM_CONTROL_POWER, EXAM_MAIN, EXAM_MAIN_DEVICES } from "../examMain.ts";
 
-// 전기기능사 실기 공개문제 5번 (제어회로)
+// 전기기능사 실기 공개문제 5번 (제어회로 + 공통 주회로)
 //
 // 동작
 // - 트립: EOCR 10-5 → YL · BZ 동시 동작
@@ -17,7 +18,7 @@ export const public05Problem = fromSchematic({
     "자동(A)은 FLS, 수동(M)은 PB1로 X와 타이머 T를 켜요. 시간을 세는 동안에는 FR이 MC1(RL)과 MC2(GL)를 번갈아 켜고, 시간이 지나면 FR이 멈춰서 FR b접점으로 MC1, T 8-6으로 MC2가 함께 운전해요. EOCR이 트립되면 YL과 BZ가 동작해요.",
   uncertain: "작은 그림에서 옮겨서 T 8-5 · T 8-6과 FR 접점이 갈라지는 연결을 다시 확인해 주세요.",
   devices: placeDevices([
-    ["POWER", "POWER", "전원"],
+    ...EXAM_MAIN_DEVICES,
     ["EOCR", "EOCR", "EOCR"],
     ["FLS", "FLS", "FLS"],
     ["SS", "SS", "SS (A · M)"],
@@ -33,7 +34,9 @@ export const public05Problem = fromSchematic({
     ["YL", "LAMP", "YL"],
     ["BZ", "BZ", "BZ"],
   ]),
+  main: EXAM_MAIN,
   schematic: {
+    power: EXAM_CONTROL_POWER,
     width: 24,
     height: 14,
     parts: [

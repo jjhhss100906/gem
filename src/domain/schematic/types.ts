@@ -1,6 +1,15 @@
+import type { TerminalRef } from "../types.ts";
+
 // 시험지 회로도(세로형 시퀀스도)를 점과 선으로 표현한다.
 // 좌표는 격자 단위: x는 오른쪽, y는 아래로 커진다. 맨 위 선은 R, 맨 아래 선은 T.
 export type SchematicPoint = readonly [number, number];
+
+// 제어회로 전원: 맨 위 · 맨 아래 선이 이어지는 단자와 그림에 적을 이름
+export interface ControlPower {
+  top: TerminalRef;
+  bottom: TerminalRef;
+  labels: readonly [string, string];
+}
 
 interface PartBase {
   // 기구 ID (예: "MC1")
@@ -33,4 +42,6 @@ export interface Schematic {
   parts: SchematicPart[];
   // 전선 (끝점끼리, 그리고 선 위에 놓인 점과 이어진다)
   wires: (readonly [SchematicPoint, SchematicPoint])[];
+  // 제어회로 전원 (없으면 제어 전원 단자대 R · T)
+  power?: ControlPower;
 }

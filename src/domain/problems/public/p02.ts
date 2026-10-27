@@ -1,7 +1,8 @@
 import { a, b, buzzer, coil, fa, fb, h, lamp, sel, ta, v } from "../../schematic/draw.ts";
 import { fromSchematic, placeDevices } from "../define.ts";
+import { EXAM_CONTROL_POWER, EXAM_MAIN, EXAM_MAIN_DEVICES } from "../examMain.ts";
 
-// 전기기능사 실기 공개문제 2번 (제어회로)
+// 전기기능사 실기 공개문제 2번 (제어회로 + 공통 주회로)
 //
 // 동작
 // - 트립: EOCR 10-5 → YL · BZ 동시 동작
@@ -16,7 +17,7 @@ export const public02Problem = fromSchematic({
     "자동(A)은 FLS, 수동(M)은 PB1로 X와 타이머 T를 켜요. 시간이 지나면 FR이 켜져 MC1(RL)과 MC2(GL)가 번갈아 운전해요. EOCR이 트립되면 YL과 BZ가 함께 동작해요.",
   uncertain: "작은 그림에서 옮겨서 X · T 코일이 갈라지는 지점과 FR 접점 연결을 다시 확인해 주세요.",
   devices: placeDevices([
-    ["POWER", "POWER", "전원"],
+    ...EXAM_MAIN_DEVICES,
     ["EOCR", "EOCR", "EOCR"],
     ["FLS", "FLS", "FLS"],
     ["SS", "SS", "SS (A · M)"],
@@ -32,7 +33,9 @@ export const public02Problem = fromSchematic({
     ["YL", "LAMP", "YL"],
     ["BZ", "BZ", "BZ"],
   ]),
+  main: EXAM_MAIN,
   schematic: {
+    power: EXAM_CONTROL_POWER,
     width: 24,
     height: 14,
     parts: [

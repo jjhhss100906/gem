@@ -3,10 +3,11 @@ import { UnionFind } from "../unionFind.ts";
 import type { Schematic, SchematicPoint } from "./types.ts";
 
 // 회로도 맨 위 선의 왼쪽 끝이 전원 R, 맨 아래 선의 왼쪽 끝이 전원 T다.
+// 공개문제처럼 주회로에서 퓨즈를 거쳐 받으면 schematic.power가 그 단자를 알려 준다.
 export const POWER_ID = "POWER";
 export const powerPoints = (schematic: Schematic): [SchematicPoint, TerminalRef][] => [
-  [[0, 0], `${POWER_ID}.R`],
-  [[0, schematic.height], `${POWER_ID}.T`],
+  [[0, 0], schematic.power?.top ?? `${POWER_ID}.R`],
+  [[0, schematic.height], schematic.power?.bottom ?? `${POWER_ID}.T`],
 ];
 
 const keyOf = ([x, y]: SchematicPoint) => `${x},${y}`;

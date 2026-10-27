@@ -6,6 +6,7 @@ export type DeviceKind =
   | "POWER"
   | "SUPPLY"
   | "MCCB"
+  | "FUSE"
   | "MOTOR"
   | "EOCR"
   | "MC"

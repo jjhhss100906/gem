@@ -97,7 +97,7 @@ function SocketDevice({ device, x, y, isOn }: { device: DeviceInstance; x: numbe
 
 const BLOCK_TITLES: Partial<Record<DeviceInstance["kind"], string>> = {
   POWER: "제어 전원 단자대 (AC 220V)",
-  SUPPLY: "주회로 전원 (3상 220V)",
+  SUPPLY: "전원 (3상 220V)",
 };
 
 const BLOCK_NOTES: Partial<Record<DeviceInstance["kind"], string>> = {
@@ -180,6 +180,32 @@ function Breaker({ device, x, y }: { device: DeviceInstance; x: number; y: numbe
   );
 }
 
+// 퓨즈 홀더: 윗줄 1 · 2, 아랫줄 3 · 4 사이에 유리관 퓨즈 두 개
+function FuseHolder({ device, x, y }: { device: DeviceInstance; x: number; y: number }) {
+  const width = socketWidthOf(device);
+  const left = x + (BOX_WIDTH - width) / 2;
+  const cx = x + BOX_WIDTH / 2;
+  const cy = y + BOX_HEIGHT / 2;
+
+  return (
+    <g>
+      <rect x={left} y={y + 3} width={width} height={BOX_HEIGHT} rx={6} fill="#00000033" />
+      <rect x={left} y={y} width={width} height={BOX_HEIGHT} rx={6} fill="#2b3036" stroke="#16191d" strokeWidth={1.5} />
+      {[-17, 17].map((dx) => (
+        <g key={dx} aria-hidden>
+          <rect x={cx + dx - 7} y={cy - 26} width={14} height={52} rx={3} fill="#e2e8f0" opacity={0.85} />
+          <rect x={cx + dx - 7} y={cy - 26} width={14} height={8} rx={2} fill="#94a3b8" />
+          <rect x={cx + dx - 7} y={cy + 18} width={14} height={8} rx={2} fill="#94a3b8" />
+          <line x1={cx + dx} y1={cy - 18} x2={cx + dx} y2={cy + 18} stroke="#64748b" strokeWidth={1.5} />
+        </g>
+      ))}
+      <text x={left - 6} y={cy + 5} textAnchor="end" className="fill-slate-800 text-[14px] font-extrabold">
+        {device.label}
+      </text>
+    </g>
+  );
+}
+
 // 박스 뚜껑에 달린 기구 (푸시버튼 · 램프 · 부저 · 셀렉터 스위치)
 function OuterItem({ device, x, y, isOn }: { device: DeviceInstance; x: number; y: number; isOn: boolean }) {
   const cx = x + ITEM_WIDTH / 2;
@@ -245,5 +271,6 @@ export default function DeviceFace({ placement, isOn }: { placement: DevicePlace
   if (placement.outer) return <OuterItem device={device} x={x} y={y} isOn={isOn} />;
   if (isTerminalBlock(device.kind)) return <TerminalBlock device={device} x={x} y={y} isOn={isOn} />;
   if (device.kind === "MCCB") return <Breaker device={device} x={x} y={y} />;
+  if (device.kind === "FUSE") return <FuseHolder device={device} x={x} y={y} />;
   return <SocketDevice device={device} x={x} y={y} isOn={isOn} />;
 }

@@ -33,7 +33,7 @@ test("says done when the wiring is complete", () => {
 for (const item of PROBLEMS) {
   test(`following hints solves "${item.id}" within the wire limit`, () => {
     let wires = [];
-    for (let step = 0; step < 50; step += 1) {
+    for (let step = 0; step < 120; step += 1) {
       const hint = getNextHint(item, wires);
       if (hint.type === "done") break;
       assert.equal(hint.type, "connect");
