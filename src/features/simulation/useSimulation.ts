@@ -26,7 +26,14 @@ interface State {
 
 type Action =
   | {
-      type: "press" | "release" | "toggleTrip" | "timerDone" | "toggleSelector" | "toggleLevel";
+      type:
+        | "press"
+        | "release"
+        | "toggleTrip"
+        | "timerDone"
+        | "toggleSelector"
+        | "toggleLevel"
+        | "toggleBreaker";
       id: string;
     }
   | { type: "flicker" }
@@ -42,6 +49,7 @@ const EMPTY_INPUTS: SimulationInputs = {
   selectors: {},
   levels: new Set(),
   flickerOn: false,
+  breakersOff: new Set(),
 };
 
 const withItem = (set: ReadonlySet<string>, id: string, on: boolean) => {
@@ -94,6 +102,13 @@ export function useSimulation(devices: SimulatorDevice[], solve: Solve) {
           state.energized,
         );
       }
+      case "toggleBreaker": {
+        const off = inputs.breakersOff ?? new Set<string>();
+        return settle(
+          { ...inputs, breakersOff: withItem(off, action.id, !off.has(action.id)) },
+          state.energized,
+        );
+      }
       case "flicker":
         return settle({ ...inputs, flickerOn: !inputs.flickerOn }, state.energized);
       case "timerDone":
@@ -143,6 +158,7 @@ export function useSimulation(devices: SimulatorDevice[], solve: Solve) {
     toggleTrip: (id: string) => dispatch({ type: "toggleTrip", id }),
     toggleSelector: (id: string) => dispatch({ type: "toggleSelector", id }),
     toggleLevel: (id: string) => dispatch({ type: "toggleLevel", id }),
+    toggleBreaker: (id: string) => dispatch({ type: "toggleBreaker", id }),
     reset: () => dispatch({ type: "reset" }),
   };
 }

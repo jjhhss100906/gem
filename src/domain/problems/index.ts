@@ -4,6 +4,8 @@ import { basicSelfHoldingProblem } from "./basicSelfHolding.ts";
 import { eocrAlarmProblem } from "./eocrAlarm.ts";
 import { lampButtonProblem } from "./lampButton.ts";
 import { lampNcProblem } from "./lampNc.ts";
+import { mainMotorProblem } from "./mainMotor.ts";
+import { mainTwoMotorsProblem } from "./mainTwoMotors.ts";
 import { mcLampProblem } from "./mcLamp.ts";
 import { mcTwoLampsProblem } from "./mcTwoLamps.ts";
 import { parallelOrProblem } from "./parallelOr.ts";
@@ -48,6 +50,9 @@ export const PROBLEMS: Problem[] = [
   timerStopProblem,
   sequentialStartProblem,
   timerSequentialProblem,
+  // 주회로
+  mainMotorProblem,
+  mainTwoMotorsProblem,
   // 공개문제
   ...PUBLIC_PROBLEMS,
 ];

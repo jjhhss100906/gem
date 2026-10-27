@@ -12,6 +12,8 @@ export interface SimulationInputs {
   levels?: ReadonlySet<string>;
   // 플리커 릴레이가 지금 '붙은' 박자인지 (켜져 있는 동안 번갈아 바뀐다)
   flickerOn?: boolean;
+  // 손잡이를 내린 배선용 차단기 ID (없으면 모두 올려 둔 상태)
+  breakersOff?: ReadonlySet<string>;
 }
 
 // 셀렉터 손잡이 기본 위치

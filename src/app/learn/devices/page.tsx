@@ -23,6 +23,9 @@ const ORDER: DeviceKind[] = [
   "SS",
   "LS",
   "BZ",
+  "SUPPLY",
+  "MCCB",
+  "MOTOR",
 ];
 
 export default function DevicesPage() {

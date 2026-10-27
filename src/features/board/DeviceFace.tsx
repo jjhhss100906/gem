@@ -95,23 +95,54 @@ function SocketDevice({ device, x, y, isOn }: { device: DeviceInstance; x: numbe
   );
 }
 
-// 단자대 (전원 R · T, 리밋 스위치 LS)
-function TerminalBlock({ device, x, y }: { device: DeviceInstance; x: number; y: number }) {
+const BLOCK_TITLES: Partial<Record<DeviceInstance["kind"], string>> = {
+  POWER: "제어 전원 단자대 (AC 220V)",
+  SUPPLY: "주회로 전원 (3상 220V)",
+};
+
+const BLOCK_NOTES: Partial<Record<DeviceInstance["kind"], string>> = {
+  LS: "리밋 스위치로 가는 선",
+  MOTOR: "전동기로 가는 선",
+};
+
+// 단자대 (제어 전원 R · T, 주회로 전원 R · S · T, 리밋 스위치 LS, 전동기 U · V · W)
+function TerminalBlock({ device, x, y, isOn }: { device: DeviceInstance; x: number; y: number; isOn: boolean }) {
   const width = socketWidthOf(device);
   const left = x + (BOX_WIDTH - width) / 2;
   const top = y + BOX_HEIGHT - 62;
   const count = DEVICE_SPECS[device.kind].terminals.length;
-  const title = device.kind === "POWER" ? "전원 단자대 (AC 220V)" : `${device.label} 단자대`;
+  const title = BLOCK_TITLES[device.kind] ?? `${device.label} 단자대`;
+  const note = BLOCK_NOTES[device.kind];
+  const cx = x + BOX_WIDTH / 2;
 
   return (
     <g>
-      <text x={x + BOX_WIDTH / 2} y={top - 12} textAnchor="middle" className="fill-slate-800 text-[13px] font-extrabold">
+      <text x={cx} y={top - 12} textAnchor="middle" className="fill-slate-800 text-[13px] font-extrabold">
         {title}
       </text>
-      {device.kind === "LS" && (
-        <text x={x + BOX_WIDTH / 2} y={top - 30} textAnchor="middle" className="fill-slate-600 text-[11px] font-bold">
-          리밋 스위치로 가는 선
+      {note && (
+        <text x={cx} y={top - 30} textAnchor="middle" className="fill-slate-600 text-[11px] font-bold">
+          {note}
         </text>
+      )}
+      {device.kind === "MOTOR" && (
+        // 전동기 팬: 돌고 있으면 회전한다.
+        <g aria-hidden transform={`translate(${cx} ${top - 66})`}>
+          <circle r={20} fill={isOn ? "#d1fae5" : "#e5e7eb"} stroke={isOn ? "#059669" : "#6b7280"} strokeWidth={2.5} />
+          <g className={isOn ? "motor-spin" : undefined}>
+            {/* 날개 묶음의 가운데가 회전축이 되도록 둘레를 잡아 준다. */}
+            <circle r={16} fill="transparent" />
+            {[0, 120, 240].map((angle) => (
+              <path
+                key={angle}
+                d="M 0 0 C 4 -6 4 -13 0 -16 C -4 -13 -4 -6 0 0 Z"
+                fill={isOn ? "#059669" : "#6b7280"}
+                transform={`rotate(${angle})`}
+              />
+            ))}
+          </g>
+          <circle r={3} fill="#1f2937" />
+        </g>
       )}
       <rect x={left} y={top + 3} width={width} height={56} rx={4} fill="#00000033" />
       <rect x={left} y={top} width={width} height={56} rx={4} fill="#3a3f46" stroke="#16191d" strokeWidth={1.5} />
@@ -119,6 +150,32 @@ function TerminalBlock({ device, x, y }: { device: DeviceInstance; x: number; y:
       {Array.from({ length: count + 1 }, (_, i) => (
         <rect key={i} x={left + 4 + i * ((width - 8) / count) - 2} y={top + 2} width={4} height={52} fill="#22262b" />
       ))}
+    </g>
+  );
+}
+
+// 배선용 차단기: 윗줄 1 · 3 · 5, 아랫줄 2 · 4 · 6 사이에 손잡이
+function Breaker({ device, x, y }: { device: DeviceInstance; x: number; y: number }) {
+  const width = socketWidthOf(device);
+  const left = x + (BOX_WIDTH - width) / 2;
+  const cx = x + BOX_WIDTH / 2;
+  const cy = y + BOX_HEIGHT / 2;
+
+  return (
+    <g>
+      <rect x={left} y={y + 3} width={width} height={BOX_HEIGHT} rx={6} fill="#00000033" />
+      <rect x={left} y={y} width={width} height={BOX_HEIGHT} rx={6} fill="#374151" stroke="#111827" strokeWidth={1.5} />
+      <rect x={left + 6} y={y + 6} width={width - 12} height={32} rx={3} fill="#4b5563" />
+      <rect x={left + 6} y={y + BOX_HEIGHT - 38} width={width - 12} height={32} rx={3} fill="#4b5563" />
+      {/* 손잡이 (이름표 오른쪽) */}
+      <rect x={cx + 4} y={cy - 22} width={32} height={44} rx={4} fill="#1f2937" />
+      <rect x={cx + 11} y={cy - 18} width={18} height={20} rx={3} fill="#e5e7eb" />
+      <text x={cx + 20} y={cy + 17} textAnchor="middle" className="fill-white text-[9px] font-bold">
+        ON
+      </text>
+      <text x={left + 8} y={cy + 4} className="fill-white text-[12px] font-extrabold">
+        {device.label}
+      </text>
     </g>
   );
 }
@@ -186,6 +243,7 @@ function OuterItem({ device, x, y, isOn }: { device: DeviceInstance; x: number; 
 export default function DeviceFace({ placement, isOn }: { placement: DevicePlacement; isOn: boolean }) {
   const { device, x, y } = placement;
   if (placement.outer) return <OuterItem device={device} x={x} y={y} isOn={isOn} />;
-  if (isTerminalBlock(device.kind)) return <TerminalBlock device={device} x={x} y={y} />;
+  if (isTerminalBlock(device.kind)) return <TerminalBlock device={device} x={x} y={y} isOn={isOn} />;
+  if (device.kind === "MCCB") return <Breaker device={device} x={x} y={y} />;
   return <SocketDevice device={device} x={x} y={y} isOn={isOn} />;
 }

@@ -25,8 +25,8 @@ async function PracticeContent({ params }: { params: PageProps<"/practice/[id]">
   const problem = findProblem(id);
   if (!problem) notFound();
   const kinds = [...new Set(problem.devices.map(({ kind }) => kind))];
-  // 공개문제처럼 회로도가 넓으면 옆에 나란히 두지 않고 위에 크게 보여 준다.
-  const wideSchematic = problem.schematic.width > 12;
+  // 공개문제처럼 회로도가 넓거나 주회로가 함께 있으면 옆에 나란히 두지 않고 위에 크게 보여 준다.
+  const wideSchematic = problem.schematic.width > 12 || problem.main !== undefined;
   const index = PROBLEMS.indexOf(problem);
   const previous = PROBLEMS[index - 1];
   const next = PROBLEMS[index + 1];
@@ -78,6 +78,7 @@ async function PracticeContent({ params }: { params: PageProps<"/practice/[id]">
           <div>
             <SchematicSimulator
               schematic={problem.schematic}
+              main={problem.main}
               devices={problem.devices}
               label={`${problem.title} 회로도`}
             />

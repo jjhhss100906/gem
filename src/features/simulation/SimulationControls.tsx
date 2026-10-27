@@ -8,18 +8,35 @@ import { TIMER_SECONDS, type Simulation, type SimulatorDevice } from "./useSimul
 export default function SimulationControls({
   devices,
   simulation,
+  reversed,
 }: {
   devices: SimulatorDevice[];
   simulation: Simulation;
+  // 상 순서가 바뀌어 거꾸로 도는 전동기 ID (결선판 시험에서만)
+  reversed?: ReadonlySet<string>;
 }) {
-  const { inputs, energized, runningTimers, press, release, toggleTrip, toggleSelector, toggleLevel, reset } =
-    simulation;
+  const {
+    inputs,
+    energized,
+    runningTimers,
+    press,
+    release,
+    toggleTrip,
+    toggleSelector,
+    toggleLevel,
+    toggleBreaker,
+    reset,
+  } = simulation;
   // 누르고 있는 동안만 동작하는 것: 푸시버튼, 리밋 스위치
   const buttons = devices.filter(({ kind }) => kind === "PB_NO" || kind === "PB_NC" || kind === "LS");
   const eocrs = devices.filter(({ kind }) => kind === "EOCR");
   const selectors = devices.filter(({ kind }) => kind === "SS");
   const floatless = devices.filter(({ kind }) => kind === "FLS");
-  const onNames = devices.filter(({ id }) => energized.has(id)).map(({ label }) => label);
+  const breakers = devices.filter(({ kind }) => kind === "MCCB");
+  const motors = devices.filter(({ kind }) => kind === "MOTOR");
+  const onNames = devices
+    .filter(({ id, kind }) => energized.has(id) && kind !== "MOTOR")
+    .map(({ label }) => label);
 
   const holdKeys = (id: string) => ({
     onKeyDown: (event: KeyboardEvent) => {
@@ -102,6 +119,22 @@ export default function SimulationControls({
             </button>
           );
         })}
+        {breakers.map(({ id, label }) => {
+          const off = inputs.breakersOff?.has(id) ?? false;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={!off}
+              onClick={() => toggleBreaker(id)}
+              className={`rounded-xl border-2 border-b-4 px-4 py-2 text-sm font-bold ${
+                off ? "border-slate-300 bg-white hover:bg-slate-50" : "border-emerald-700 bg-emerald-500 text-white"
+              }`}
+            >
+              {off ? `${label} 올리기 (ON)` : `${label} 내리기 (OFF)`}
+            </button>
+          );
+        })}
         <button
           type="button"
           onClick={reset}
@@ -116,6 +149,13 @@ export default function SimulationControls({
           <span className="text-slate-500">켜진 것: </span>
           <span className="font-bold">{onNames.length > 0 ? onNames.join(", ") : "없음"}</span>
         </p>
+        {motors.map(({ id, label }) => (
+          <p key={id} className={energized.has(id) ? "font-bold text-emerald-700" : "text-slate-500"}>
+            {energized.has(id)
+              ? `🌀 ${label} 도는 중${reversed?.has(id) ? " (⚠ 거꾸로!)" : ""}`
+              : `${label} 멈춤`}
+          </p>
+        ))}
         {runningTimers.length > 0 && (
           <p className="text-blue-700">⏱ 타이머가 {TIMER_SECONDS}초를 세는 중이에요…</p>
         )}

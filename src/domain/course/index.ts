@@ -4,6 +4,7 @@ import { coilLesson } from "./lessons/coil.ts";
 import { eocrLesson } from "./lessons/eocr.ts";
 import { eocrActionLesson } from "./lessons/eocrAction.ts";
 import { firstStepLesson } from "./lessons/firstStep.ts";
+import { mainCircuitLesson } from "./lessons/mainCircuit.ts";
 import { mcLesson } from "./lessons/mc.ts";
 import { multiPointLesson } from "./lessons/multiPoint.ts";
 import { pathLesson } from "./lessons/path.ts";
@@ -116,8 +117,20 @@ export const COURSE: Unit[] = [
     ],
   },
   {
+    id: "unit-main",
+    title: "6단원 · 주회로",
+    subtitle: "MCCB · EOCR · MC 주접점으로 전동기 돌리기",
+    icon: "🌀",
+    color: "green",
+    items: [
+      lesson(mainCircuitLesson),
+      practice("main-motor", "🌀"),
+      practice("main-two-motors", "⚙️"),
+    ],
+  },
+  {
     id: "unit-public",
-    title: "6단원 · 전기기능사 공개문제",
+    title: "7단원 · 전기기능사 공개문제",
     subtitle: "시험에 나오는 공개문제 제어회로를 그대로 이어 보기",
     icon: "📋",
     color: "blue",

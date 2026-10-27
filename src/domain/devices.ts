@@ -12,6 +12,39 @@ export const DEVICE_SPECS: Record<DeviceKind, DeviceSpec> = {
       { pin: "T", description: "전원 T (도착)" },
     ],
   },
+  // 주회로: 3상 전원 단자대 → MCCB → (EOCR · MC 주접점) → 전동기 단자대
+  SUPPLY: {
+    kind: "SUPPLY",
+    name: "주회로 전원 (3상 R · S · T)",
+    terminals: [
+      { pin: "R", description: "3상 전원 R상" },
+      { pin: "S", description: "3상 전원 S상" },
+      { pin: "T", description: "3상 전원 T상" },
+    ],
+  },
+  // 배선용 차단기 3극: 윗줄 전원 쪽 1 · 3 · 5, 아랫줄 부하 쪽 2 · 4 · 6
+  MCCB: {
+    kind: "MCCB",
+    name: "배선용 차단기 (MCCB, 3극)",
+    perRow: 3,
+    terminals: [
+      { pin: "1", description: "전원 쪽 R상 (1-2)" },
+      { pin: "3", description: "전원 쪽 S상 (3-4)" },
+      { pin: "5", description: "전원 쪽 T상 (5-6)" },
+      { pin: "2", description: "부하 쪽 R상 (1-2)" },
+      { pin: "4", description: "부하 쪽 S상 (3-4)" },
+      { pin: "6", description: "부하 쪽 T상 (5-6)" },
+    ],
+  },
+  MOTOR: {
+    kind: "MOTOR",
+    name: "전동기 단자대 (U · V · W)",
+    terminals: [
+      { pin: "U", description: "전동기 U (R상이 들어옴)" },
+      { pin: "V", description: "전동기 V (S상이 들어옴)" },
+      { pin: "W", description: "전동기 W (T상이 들어옴)" },
+    ],
+  },
   // 8핀 소켓: 윗줄 1 · 2 · 3 · 4, 아랫줄 8 · 7 · 6 · 5 (소켓 둘레 순서)
   RELAY: {
     kind: "RELAY",

@@ -38,8 +38,21 @@ h2,
   animation: wire-flow 0.7s linear infinite;
 }
 
+@keyframes motor-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.motor-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: motor-spin 0.8s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .wire-flow {
+  .wire-flow,
+  .motor-spin {
     animation: none;
   }
 }

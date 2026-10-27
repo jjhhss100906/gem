@@ -1,8 +1,12 @@
+import type { MainCircuit } from "./schematic/main.ts";
 import type { Schematic } from "./schematic/types.ts";
 
 // 기구 종류
 export type DeviceKind =
   | "POWER"
+  | "SUPPLY"
+  | "MCCB"
+  | "MOTOR"
   | "EOCR"
   | "MC"
   | "RELAY"
@@ -73,6 +77,8 @@ export interface Problem {
   answerNets: TerminalRef[][];
   // 시험지형 세로 회로도. 정답 결선은 여기서 계산한다.
   schematic: Schematic;
+  // 3상 주회로 (전원 → MCCB → … → 전동기). 있으면 정답 결선에 함께 들어간다.
+  main?: MainCircuit;
   // 공개문제 그림을 옮길 때 확실하지 않았던 부분 (있으면 화면에 확인 필요로 표시)
   uncertain?: string;
 }

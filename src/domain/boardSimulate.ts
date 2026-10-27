@@ -1,5 +1,6 @@
 import { DEVICE_INTERNALS, type InternalContact } from "./deviceInternals.ts";
 import { toTerminalRef } from "./devices.ts";
+import { STAGE_PINS, SUPPLY_PINS } from "./schematic/main.ts";
 import { DEFAULT_SELECTOR, type SimulationInputs } from "./simulate.ts";
 import type { DeviceInstance, TerminalRef, Wire } from "./types.ts";
 
@@ -9,10 +10,14 @@ type SimCircuit = { devices: readonly SimDevice[] };
 import { UnionFind } from "./unionFind.ts";
 
 export interface BoardSimulation {
-  // 코일 · 램프에 전기가 들어간 기구 ID
+  // 코일 · 램프에 전기가 들어간 기구 ID (돌고 있는 전동기도 들어간다)
   energized: Set<string>;
   // R과 T가 부하 없이 바로 이어진 단락 상태
   shorted: boolean;
+  // 주회로 전원의 두 상 이상이 바로 이어진 단락 상태
+  mainShorted: boolean;
+  // 상 순서가 바뀌어 거꾸로 도는 전동기 ID
+  reversed: Set<string>;
   // 전선마다 R 쪽인지 T 쪽인지 (어느 쪽에도 안 이어졌으면 null). wires와 같은 순서.
   wireSides: ("R" | "T" | null)[];
   // 켜진 코일 · 램프로 전기를 보내고 있는 전선. wires와 같은 순서.
@@ -25,6 +30,8 @@ function isContactClosed(
   inputs: SimulationInputs,
   energized: ReadonlySet<string>,
 ): boolean {
+  if (contact.always) return true;
+  if (contact.breaker) return !(inputs.breakersOff?.has(device.id) ?? false);
   if (contact.selector) {
     return (inputs.selectors?.[device.id] ?? DEFAULT_SELECTOR) === contact.selector;
   }
@@ -86,7 +93,26 @@ function evaluate(
       }
     }
   }
-  return { next, unionFind, rootR, rootT, shorted, closedContacts };
+
+  // 주회로: U · V · W에 서로 다른 상이 모두 들어오면 전동기가 돈다.
+  const supply = problem.devices.find(({ kind }) => kind === "SUPPLY");
+  const phaseRoots = supply
+    ? SUPPLY_PINS.map((pin) => unionFind.find(toTerminalRef(supply.id, pin)))
+    : [];
+  const mainShorted = new Set(phaseRoots).size < phaseRoots.length;
+  const reversed = new Set<string>();
+  if (supply && !mainShorted) {
+    for (const device of problem.devices.filter(({ kind }) => kind === "MOTOR")) {
+      const phases = STAGE_PINS.MOTOR.in.map((pin) =>
+        phaseRoots.indexOf(unionFind.find(toTerminalRef(device.id, pin))),
+      );
+      if (phases.includes(-1) || new Set(phases).size < 3) continue;
+      next.add(device.id);
+      // R · S · T가 차례로 돌아가는 순서(0 1 2, 1 2 0, 2 0 1)가 아니면 거꾸로 돈다.
+      if ((phases[1] - phases[0] + 3) % 3 !== 1) reversed.add(device.id);
+    }
+  }
+  return { next, unionFind, rootR, rootT, shorted, mainShorted, reversed, closedContacts };
 }
 
 const sameSet = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean =>
@@ -106,7 +132,7 @@ export function simulateBoard(
     result = evaluate(problem, wires, inputs, energized);
   }
 
-  const { unionFind, rootR, rootT, shorted, next, closedContacts } = result;
+  const { unionFind, rootR, rootT, shorted, mainShorted, reversed, next, closedContacts } = result;
   const onPath = shorted ? new Set<TerminalRef>() : currentPathTerminals(problem, wires, closedContacts, next);
 
   const sideOf = (terminal: TerminalRef): "R" | "T" | null => {
@@ -119,6 +145,8 @@ export function simulateBoard(
   return {
     energized: next,
     shorted,
+    mainShorted,
+    reversed,
     wireSides: wires.map(([a]) => sideOf(a)),
     flowing: wires.map(([a, b]) => onPath.has(a) && onPath.has(b)),
   };
@@ -138,10 +166,15 @@ function currentPathTerminals(
   if (!power || energized.size === 0) return keep;
   keep.add(toTerminalRef(power.id, "R"));
   keep.add(toTerminalRef(power.id, "T"));
+  const supply = problem.devices.find(({ kind }) => kind === "SUPPLY");
   for (const device of problem.devices) {
+    if (!energized.has(device.id)) continue;
     const load = DEVICE_INTERNALS[device.kind].load;
-    if (load && energized.has(device.id)) {
-      for (const pin of load) keep.add(toTerminalRef(device.id, pin));
+    for (const pin of load ?? []) keep.add(toTerminalRef(device.id, pin));
+    // 돌고 있는 전동기: 주회로 전원에서 전동기까지 가는 길도 남긴다.
+    if (device.kind === "MOTOR" && supply) {
+      for (const pin of STAGE_PINS.MOTOR.in) keep.add(toTerminalRef(device.id, pin));
+      for (const pin of SUPPLY_PINS) keep.add(toTerminalRef(supply.id, pin));
     }
   }
 
