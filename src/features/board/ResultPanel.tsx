@@ -6,9 +6,11 @@ import type { Problem, TerminalRef } from "../../domain/types.ts";
 interface ResultPanelProps {
   problem: Problem;
   result: GradeResult;
+  // 힌트 보기 버튼이 있는 화면에서만 안내 문구에 넣는다.
+  canShowHint?: boolean;
 }
 
-export default function ResultPanel({ problem, result }: ResultPanelProps) {
+export default function ResultPanel({ problem, result, canShowHint }: ResultPanelProps) {
   const names = (terminals: TerminalRef[]) =>
     terminals.map((terminal) => describeTerminal(problem, terminal)).join(", ");
 
@@ -34,7 +36,8 @@ export default function ResultPanel({ problem, result }: ResultPanelProps) {
             ` · 알 수 없는 단자 전선 ${result.invalidWires.length}개`}
         </p>
         <p className="mt-1 text-xs text-red-700">
-          제어판에서 주황색 단자는 더 이어야 하는 곳, 빨간색 단자는 잘못 이은 곳이에요. 어려우면 힌트 보기를 눌러 보세요.
+          제어판에서 주황색 단자는 더 이어야 하는 곳, 빨간색 단자는 잘못 이은 곳이에요.
+          {canShowHint && " 어려우면 힌트 보기를 눌러 보세요."}
         </p>
       </div>
 

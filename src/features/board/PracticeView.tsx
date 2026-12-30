@@ -254,7 +254,7 @@ export default function PracticeView({ problem }: { problem: Problem }) {
         onWireClick={wiring.deleteWire}
       />
 
-      {result && <ResultPanel problem={problem} result={result} />}
+      {result && <ResultPanel problem={problem} result={result} canShowHint={!guided} />}
     </div>
   );
 }
