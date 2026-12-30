@@ -48,6 +48,10 @@ export default function SimulationControls({
     onKeyUp: (event: KeyboardEvent) => {
       if (event.key === " " || event.key === "Enter") release(id);
     },
+    // 누른 채 포커스를 옮기면 keyup이 다른 곳에서 일어나므로 여기서 뗀다.
+    onBlur: () => {
+      if (inputs.pressed.has(id)) release(id);
+    },
   });
 
   return (
