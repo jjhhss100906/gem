@@ -1,6 +1,6 @@
 import type { DeviceKind } from "./types.ts";
 
-// 필기 이론 없이 실기부터 시작하는 사람을 위한 기구 쉬운 설명
+// 전기기능사 실기를 준비하는 사람을 위한 기구 쉬운 설명
 export interface DeviceGuide {
   // 제어판에 적는 아주 짧은 설명
   shortName: string;
