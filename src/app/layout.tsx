@@ -22,7 +22,7 @@ const displayFont = Jua({
 
 export const metadata: Metadata = {
   title: "gem",
-  description: "필기 없이 실기부터 시작하는 사람을 위한 전기기능사 제어판 결선 연습",
+  description: "전기기능사 실기를 준비하는 사람을 위한 제어판 결선 연습",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
