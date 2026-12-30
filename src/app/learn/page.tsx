@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "설명서 · 전기기능사 실기 결선 연습",
+  title: "설명서 · gem",
 };
 
 const GUIDES = [

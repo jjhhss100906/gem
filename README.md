@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ⚡ gem
 
-## Getting Started
+> **필기 없이 실기부터 시작하는 사람을 위한 전기기능사 제어판 결선 연습 앱**
 
-First, run the development server:
+가상의 결선판 위에서 MC, EOCR, 타이머, 버튼, 램프를 직접 연결해 보며
+전기기능사 실기 시험의 **회로 결선**을 익히는 웹 앱입니다.
+실제 시험장처럼 단자 번호를 보고 배선하고, 회로가 맞는지 바로 확인할 수 있습니다.
+
+---
+
+## ✨ 주요 기능
+
+| 기능 | 설명 |
+|---|---|
+| 🔌 **결선 연습** | 결선판에서 단자를 이어 실제 회로를 완성합니다. |
+| 📐 **회로도 읽기** | 래더 회로도의 a접점 · b접점 · 코일 · 자기유지를 눌러 보며 익힙니다. |
+| 🧰 **기구 알아보기** | MC, EOCR, 타이머, 버튼, 램프의 역할과 단자 번호를 정리해 둡니다. |
+| 📝 **오답 노트** | 틀린 퀴즈와 결선 문제를 모아 다시 풀 수 있습니다. |
+| 📊 **학습 진행 저장** | 진행 상황은 브라우저에 저장됩니다. |
+
+---
+
+## 🚀 시작하기
+
+**필요한 것:** Node.js (LTS 권장), npm
 
 ```bash
+# 1. 저장소 받기
+git clone https://github.com/jjhhss100906/gem.git
+cd gem
+
+# 2. 패키지 설치
+npm install
+
+# 3. 개발 서버 실행
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+브라우저에서 **http://localhost:3000** 을 열면 앱이 보입니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 자주 쓰는 명령어
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| 명령어 | 하는 일 |
+|---|---|
+| `npm run dev` | 개발 서버 실행 (코드를 고치면 자동 반영) |
+| `npm test` | 테스트 실행 |
+| `npm run check-types` | 타입 검사 |
+| `npm run lint` | 코드 검사 |
+| `npm run build` | 배포용 빌드 |
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 🗂️ 프로젝트 구조
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/
+├── app/        # 화면(페이지) — 연습, 설명서, 오답 노트, 상점 등
+├── domain/     # 문제·채점·회로 계산 등 핵심 로직
+├── features/   # 화면 기능별 컴포넌트 (결선판, 회로도, 진행 저장 등)
+tests/          # 테스트 코드
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 🤝 협업 안내
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+> ⚠️ **이 저장소는 비공개(Private)입니다.** 초대받은 사람만 접근할 수 있습니다.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- 작업은 **기능 단위 브랜치**에서 하고, `main`에 바로 올리지 않는 것을 권장합니다.
+- 커밋은 **기능과 테스트를 한 커밋으로 묶어서** 올려 주세요.
+- 커밋 전에 `npm test`와 `npm run check-types`가 통과하는지 확인해 주세요.

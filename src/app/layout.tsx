@@ -21,7 +21,7 @@ const displayFont = Jua({
 });
 
 export const metadata: Metadata = {
-  title: "전기기능사 실기 결선 연습",
+  title: "gem",
   description: "필기 없이 실기부터 시작하는 사람을 위한 전기기능사 제어판 결선 연습",
 };
 

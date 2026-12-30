@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import ReviewView from "@/features/review/ReviewView";
 
 export const metadata: Metadata = {
-  title: "오답 노트 · 전기기능사 실기 결선 연습",
+  title: "오답 노트 · gem",
 };
 
 export default function ReviewPage() {

@@ -3,7 +3,7 @@ import ProblemList from "@/features/practice/ProblemList";
 import ReviewShortcut from "@/features/review/ReviewShortcut";
 
 export const metadata: Metadata = {
-  title: "결선 연습 · 전기기능사 실기 결선 연습",
+  title: "결선 연습 · gem",
 };
 
 export default function PracticeListPage() {

@@ -5,7 +5,7 @@ import { DEVICE_SPECS } from "@/domain/devices.ts";
 import type { DeviceKind } from "@/domain/types.ts";
 
 export const metadata: Metadata = {
-  title: "기구 알아보기 · 전기기능사 실기 결선 연습",
+  title: "기구 알아보기 · gem",
 };
 
 // 쉬운 기구부터 차례로 보여 준다.

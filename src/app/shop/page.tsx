@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import ShopView from "@/features/shop/ShopView";
 
 export const metadata: Metadata = {
-  title: "상점 · 전기기능사 실기 결선 연습",
+  title: "상점 · gem",
 };
 
 export default function ShopPage() {
