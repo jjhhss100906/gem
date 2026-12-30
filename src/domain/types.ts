@@ -65,6 +65,17 @@ export type LadderElement =
   | { type: "coil"; ref: string; label: string }
   | { type: "lamp"; ref: string; label: string };
 
+// 가로선 안의 한 칸: 요소 하나, 또는 여러 가지가 나란히 갈라지는 병렬 블록
+export type LadderSegment =
+  | LadderElement
+  | { type: "parallel"; branches: LadderElement[][] };
+
+// 회로도 한 줄. 오른쪽 끝에 설명(note)을 붙일 수 있다.
+export interface LadderRung {
+  segments: LadderSegment[];
+  note?: string;
+}
+
 // 문제 단계: 1 입문, 2 기본, 3 시험형, 4 전기기능사 실기 공개문제
 export type ProblemLevel = 1 | 2 | 3 | 4;
 
