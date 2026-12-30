@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useReducer } from "react";
+import { useEffect, useReducer, useState } from "react";
 import { DEFAULT_SELECTOR, type SimulationInputs } from "../../domain/simulate.ts";
 import type { DeviceKind } from "../../domain/types.ts";
+import { createTimerScheduler } from "./timerScheduler.ts";
 
 // 체험에서는 타이머 설정 시간을 짧게 둔다.
 export const TIMER_SECONDS = 3;
@@ -116,15 +117,13 @@ export function useSimulation(devices: SimulatorDevice[], solve: Solve) {
     .map(({ id }) => id);
   const runningKey = runningTimers.join(",");
 
+  const [timers] = useState(() =>
+    createTimerScheduler((id) => dispatch({ type: "timerDone", id }), TIMER_SECONDS * 1000),
+  );
+  useEffect(() => () => timers.clear(), [timers]);
   useEffect(() => {
-    if (!runningKey) return;
-    const handles = runningKey
-      .split(",")
-      .map((id) =>
-        window.setTimeout(() => dispatch({ type: "timerDone", id }), TIMER_SECONDS * 1000),
-      );
-    return () => handles.forEach((handle) => window.clearTimeout(handle));
-  }, [runningKey]);
+    timers.sync(runningKey ? runningKey.split(",") : []);
+  }, [timers, runningKey]);
 
   // 플리커 릴레이가 켜져 있는 동안 접점을 번갈아 바꾼다.
   const flickering = devices.some(({ id, kind }) => kind === "FR" && state.energized.has(id));
